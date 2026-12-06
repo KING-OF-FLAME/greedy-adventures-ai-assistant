@@ -100,7 +100,7 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 
 ## How it works
 
-The same flows, architecture and stack are on a public page: [/trust](https://greedy-adventures-ai-assistant.vercel.app/trust).
+The same flows, the architecture as a flowchart and the stack are on a public page: [/trust](https://greedy-adventures-ai-assistant.vercel.app/trust).
 
 ### System
 
@@ -113,7 +113,7 @@ flowchart LR
   subgraph Vercel["Next.js on Vercel"]
     API["/api/chat<br/>AI SDK streamText"]
     BK["/api/bookings<br/>/api/callbacks<br/>/api/feedback"]
-    ADM["/admin<br/>password, CSV, teach, upload"]
+    ADM["/admin<br/>password, CSV, teach,<br/>upload, settings"]
     CRON["/api/keepalive<br/>daily cron"]
   end
   subgraph Grounding
@@ -121,7 +121,7 @@ flowchart LR
     FQ[Approved answers]
     RAG[Hybrid document search<br/>pgvector + full text]
   end
-  LLM[OpenAI gpt-4.1-mini<br/>provider from env]
+  LLM[OpenAI gpt-4.1-mini<br/>provider from env or Settings]
   SB[(Supabase Postgres<br/>bookings, callbacks, feedback,<br/>faqs, catalog_packages,<br/>documents, doc_chunks,<br/>keepalive_log)]
   STO[(Supabase Storage<br/>original documents)]
   MAIL[Lead email<br/>SMTP]

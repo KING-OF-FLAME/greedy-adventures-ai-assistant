@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Footer } from "@/components/site/Footer";
+import { ArchitectureDiagram } from "@/components/trust/ArchitectureDiagram";
 import { data } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -105,22 +106,6 @@ const FLOWS: Flow[] = [
   },
 ];
 
-const ARCH = [
-  { title: "Client", items: ["Homepage chat", "Embed widget, one script tag on any site"] },
-  {
-    title: "Next.js on Vercel",
-    items: ["/api/chat, streamed with the AI SDK", "/api/bookings, /api/callbacks, /api/feedback", "/admin, behind a password", "/api/keepalive, daily cron"],
-  },
-  {
-    title: "Grounding",
-    items: ["Package catalog: site data plus admin edits", "Approved answers", "Hybrid document search"],
-  },
-  {
-    title: "Services",
-    items: ["Language model, provider set by the team", "Supabase Postgres with pgvector", "Supabase Storage for documents", "Lead email over SMTP"],
-  },
-];
-
 const STACK = [
   { name: "Next.js 16", role: "App Router pages and API routes" },
   { name: "TypeScript", role: "Strict types across the app" },
@@ -145,14 +130,6 @@ const SAFETY = [
 
 const H2 = "display text-[40px] text-ink sm:text-[52px]";
 const LABEL = "text-[13px] font-medium uppercase tracking-[0.08em] text-muted";
-
-function Arrow() {
-  return (
-    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 flex-none text-muted-2">
-      <path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 export default function TrustPage() {
   return (
@@ -202,29 +179,8 @@ export default function TrustPage() {
             The chat runs on Next.js at Vercel. The model only reads; writes happen in separate routes after a person
             acts.
           </p>
-          <div className="mt-8 grid items-stretch gap-3 lg:grid-cols-[1fr_auto_1.2fr_auto_1fr_auto_1.1fr]">
-            {ARCH.map((col, i) => (
-              <div key={col.title} className="contents">
-                {i > 0 && (
-                  <div className="flex items-center justify-center py-1 lg:py-0">
-                    <span className="rotate-90 lg:rotate-0">
-                      <Arrow />
-                    </span>
-                  </div>
-                )}
-                <div className="rounded-card border border-line p-5">
-                  <p className={LABEL}>{col.title}</p>
-                  <ul className="mt-3 space-y-2">
-                    {col.items.map((it) => (
-                      <li key={it} className="rounded-tag bg-mist px-3 py-2 text-[14px] text-ink">
-                        {it}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-          </div>
+          <ArchitectureDiagram />
+          <p className="mt-2 text-[13px] text-muted-2 lg:hidden">Scroll sideways to see the whole diagram.</p>
           <p className="mt-4 text-[14px] text-muted">
             Knowledge is checked in order: site data and package edits, then approved answers, then uploaded documents,
             then a person.

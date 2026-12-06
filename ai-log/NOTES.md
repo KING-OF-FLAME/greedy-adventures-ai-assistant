@@ -131,4 +131,4 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
 - Trust page (prompt 021).
   - `/trust` is a static page in the site's theme: architecture in four columns, seven flows as numbered steps (chat, booking on Confirm, call back, lead email, learning loop, documents, keep-alive), stack, safety. Built with plain HTML and tokens, so no diagram library was added.
   - Lists no keys, environment values or internal addresses. Linked from the footer (Company) and a README badge.
-
+  - Follow-up from Yash: the architecture became a real flowchart (boxes and arrows) in inline SVG with the design tokens, scrollable sideways on a phone. README diagram now names Settings.
