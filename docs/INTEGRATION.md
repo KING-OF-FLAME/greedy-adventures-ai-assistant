@@ -121,6 +121,8 @@ The page can also open or close the chat from its own buttons:
 
 Open `https://chat.greedyadventures.com/admin` and sign in with `ADMIN_PASSWORD`. Booking requests and call backs are listed newest first, with WhatsApp and phone links and a CSV download for each table. Nobody on the team needs a Supabase login.
 
+Under **Settings** in `/admin` the team can also change the AI provider, model and keys, and the admin password, without opening Vercel or redeploying (see 5.1).
+
 ### 3.7 Turn on lead emails (optional)
 
 The team can get an email for every new booking request and call back, so nobody has to keep checking `/admin`.
@@ -184,9 +186,9 @@ Set these in Vercel under **Project > Settings > Environment Variables**, for th
 | `SUPABASE_URL` | yes | `https://abcd.supabase.co` | Project URL |
 | `SUPABASE_SECRET_KEY` | yes | `sb_secret_...` | Server only. Never the publishable key. |
 | `EMBED_ALLOWED_ORIGINS` | for the embed | `https://greedyadventures.com https://www.greedyadventures.com` | Space-separated. Read at build time. |
-| `ADMIN_PASSWORD` | for `/admin` | a long random phrase | 8+ characters. Empty keeps the admin page closed. |
+| `ADMIN_PASSWORD` | for `/admin` | a long random phrase | 8+ characters. Empty keeps the admin page closed. A password set in `/admin` > Settings takes over; this stays the fallback. |
 | `CRON_SECRET` | yes | a long random string | Protects the daily Supabase keep-alive (`/api/keepalive`, scheduled in `vercel.json`). |
-| `SETTINGS_SECRET` | no | a long random string | Encrypts the SMTP password saved in `/admin`. Defaults to `ADMIN_PASSWORD`. |
+| `SETTINGS_SECRET` | recommended | a long random string | Encrypts the SMTP password and AI keys saved in `/admin`. Defaults to `ADMIN_PASSWORD`; set it so a password change in `/admin` never affects saved keys. |
 | `SMTP_HOST` | no | `smtp.gmail.com` | Fallback only; normally set in `/admin` |
 | `SMTP_PORT` | no | `465` | 465 (TLS) or 587 (STARTTLS). Default 587. |
 | `SMTP_USER` | no | `leads@example.com` | Mail account login |
@@ -196,14 +198,29 @@ Set these in Vercel under **Project > Settings > Environment Variables**, for th
 
 None of these values are sent to the browser. Keys stay in Vercel and are never committed to the repository.
 
+### 5.1 Changing settings in /admin
+
+`/admin` > **Settings** overrides some of these without a redeploy. A value saved there wins; when it is blank or removed, the environment value is used again.
+
+| In `/admin` | Overrides | How it is stored |
+|---|---|---|
+| Provider, model | `AI_PROVIDER`, `AI_MODEL` | Plain text in the `settings` table |
+| OpenAI, Groq, Gemini key | `OPENAI_API_KEY`, `GROQ_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY` | Encrypted (AES-256-GCM with `SETTINGS_SECRET`). The page shows only the last 4 characters. |
+| Admin password | `ADMIN_PASSWORD` | A one-way scrypt hash. Needs the current password. |
+
+- **Test before save.** A new provider, model or key is saved only after it answers a short test message, so a typo can't take the chat down.
+- **Way back in.** If a password set in `/admin` is forgotten, delete the `admin_password` row in Supabase (`delete from settings where key = 'admin_password'`) and `ADMIN_PASSWORD` works again. The same works for `ai`.
+- **Stay in Vercel:** `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `CRON_SECRET`, `SETTINGS_SECRET` and `EMBED_ALLOWED_ORIGINS`. The app needs the Supabase values to read the settings at all, `SETTINGS_SECRET` protects the saved keys, and the embed origins are read at build time.
+- If `SETTINGS_SECRET` changes, saved keys can't be decrypted: enter them again in `/admin` (the environment keys are used meanwhile).
+
 ---
 
 ## 6. Security
 
 - **Framing.** `/embed` sends `Content-Security-Policy: frame-ancestors 'self' <EMBED_ALLOWED_ORIGINS>`, so only the listed sites can show the chat in a frame. Every other page sends `frame-ancestors 'self'`.
-- **Keys.** The model key and the Supabase secret key exist only as server environment variables on the chat deployment.
+- **Keys.** The model key and the Supabase secret key exist only as server environment variables on the chat deployment. A model key saved in `/admin` is encrypted in the database and never sent back to the browser.
 - **Database.** Every table (bookings, call backs, settings) has row level security on and no policies. Only the server, with the secret key, can write, and nothing can read the tables from a browser.
-- **Admin.** `/admin` is closed until `ADMIN_PASSWORD` is set. The password is compared on the server in constant time; the browser keeps only an HMAC of it in an httpOnly, SameSite=Strict cookie for 8 hours. Changing the password signs everyone out. CSV cells are escaped so a spreadsheet cannot run them as formulas.
+- **Admin.** `/admin` is closed until `ADMIN_PASSWORD` is set. A password changed in `/admin` is stored only as a scrypt hash; the env password is compared in constant time; the browser keeps only an HMAC of it in an httpOnly, SameSite=Strict cookie for 8 hours. Changing the password signs everyone out. CSV cells are escaped so a spreadsheet cannot run them as formulas.
 - **Lead emails.** The SMTP password lives only in Vercel. Emails carry the lead's key details and a link to `/admin`; the page itself still needs the password. The notification address can only be changed by a signed-in admin.
 - **Saving.** The model can only show a booking card. A row is written only when the customer presses Confirm, and every field is validated on the server.
 - **Messages from the frame.** The embed script only reacts to messages from the chat's own origin.

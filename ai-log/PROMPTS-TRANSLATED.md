@@ -207,3 +207,13 @@ Each original line is copied exactly from the file in [`prompts/`](prompts), fol
 > 16:13 कि नहीं उसको कर्व्स में ऐड कर सकते हो ...
 
 **Translation:** Or can you give them curves, rounded corners, on all the screenshots? It looks better. Just do that and tell me what's needed. After that, polish everything. And check the mail and the form for which fields they ask for, so we can see what to send there. Keep the AI logs really good, and don't add my unnecessary chatter.
+
+## 020-settings-in-admin.md
+
+> 16:22 इसमें थोड़े से चेंजेस करने हैं ...
+
+**Translation:** A few changes are needed ... from the admin panel the team should be able to change the password and also the variables. Is that possible? Then please get it done.
+
+> 16:23 ओके, तो करवा दो प्लीज़।
+
+**Translation:** OK, then please get it done.

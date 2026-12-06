@@ -123,3 +123,8 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
   - Title and rows of shields badges under the hero, in neutral colours.
   - Rounded corners baked into every README screenshot, GIF and the video poster (GitHub strips CSS). JPGs became PNGs to carry the transparent corners.
   - Wording updated for the features added since prompt 017. No feature changes.
+- Settings in `/admin` (prompt 020).
+  - Provider, model and the three provider keys can be changed without a redeploy. A saved value wins, a blank one falls back to the environment, so the old env-only setup keeps working unchanged.
+  - Keys are sealed with AES-256-GCM and only their last 4 characters reach the page. A new setup must answer a test message (and a new OpenAI key an embedding call) before it is saved, so a typo can't break the chat.
+  - The admin password is stored as a scrypt hash and needs the current one. The session cookie is tied to the active password, so a change signs other browsers out while the current one is re-signed. `ADMIN_PASSWORD` stays the recovery path.
+  - Tested on the local file store and on Supabase: env-only chat, a bad model rejected, a good model and key saved and used by the chat, wrong current password rejected, change, old password refused, reset to env, clear back to env. No new dependency.

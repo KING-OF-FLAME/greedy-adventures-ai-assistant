@@ -257,7 +257,7 @@ Without Supabase settings, `npm run dev` saves bookings to a JSON file in the OS
 | `MAIL_FROM` | no | sender shown on lead emails, e.g. `Greedy Adventures <leads@example.com>`. Defaults to `SMTP_USER`. |
 | `SITE_URL` | no | public address used for the `/admin` link in emails. On Vercel the production URL is used. |
 | `CRON_SECRET` | for the keep-alive | any long random string. Vercel Cron sends it to `/api/keepalive`. |
-| `SETTINGS_SECRET` | no | key for encrypting the SMTP password saved in `/admin`. Defaults to `ADMIN_PASSWORD`. |
+| `SETTINGS_SECRET` | recommended | key for encrypting the SMTP password and AI keys saved in `/admin`. Defaults to `ADMIN_PASSWORD`. |
 
 Keys live only in `.env.local` and in Vercel's environment variables. `.env*` files are git-ignored except `.env.example`.
 
@@ -270,6 +270,11 @@ Open `/admin` and sign in with `ADMIN_PASSWORD` to see every booking request and
 </div>
 
 The password is checked on the server and only an HMAC of it is kept, in an httpOnly cookie that lasts 8 hours. Rows are read on the server with the Supabase secret key.
+
+
+### Settings without a redeploy
+
+`/admin` > **Settings** changes the AI provider, model and keys (OpenAI, Groq, Gemini) and the admin password. A new setup must answer a test message before it is saved. Keys are stored encrypted and only their last 4 characters are shown; the password is stored as a scrypt hash and changing it signs out other browsers. Anything left blank or removed falls back to the Vercel environment value, and `ADMIN_PASSWORD` stays the way back in. `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `CRON_SECRET`, `SETTINGS_SECRET` and `EMBED_ALLOWED_ORIGINS` stay in Vercel only. Details in [docs/INTEGRATION.md](docs/INTEGRATION.md#51-changing-settings-in-admin).
 
 ### Teaching the assistant
 
