@@ -9,6 +9,7 @@
 [![Live demo](https://img.shields.io/badge/Live%20demo-Open%20the%20app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://greedy-adventures-ai-assistant.vercel.app)
 [![Demo video](https://img.shields.io/badge/Demo%20video-2%3A44-111111?style=for-the-badge)](docs/demo/demo.mp4)
 [![Embed](https://img.shields.io/badge/Embed-one%20script%20tag-2B2B2B?style=for-the-badge&logo=javascript&logoColor=white)](#add-it-to-a-website)
+[![How it works](https://img.shields.io/badge/Trust-how%20it%20works-111111?style=for-the-badge)](https://greedy-adventures-ai-assistant.vercel.app/trust)
 [![Integration guide](https://img.shields.io/badge/Docs-integration%20guide-2B2B2B?style=for-the-badge&logo=readthedocs&logoColor=white)](docs/INTEGRATION.md)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
@@ -98,6 +99,8 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 ---
 
 ## How it works
+
+The same flows, architecture and stack are on a public page: [/trust](https://greedy-adventures-ai-assistant.vercel.app/trust).
 
 ### System
 

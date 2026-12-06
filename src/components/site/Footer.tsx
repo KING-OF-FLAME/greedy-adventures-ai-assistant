@@ -13,6 +13,7 @@ const COLUMNS = [
     links: [
       { label: "Memories", href: SITE },
       { label: "Contact us", href: SITE },
+      { label: "How the assistant works", href: "/trust" },
     ],
   },
   {

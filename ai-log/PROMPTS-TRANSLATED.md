@@ -217,3 +217,9 @@ Each original line is copied exactly from the file in [`prompts/`](prompts), fol
 > 16:23 ओके, तो करवा दो प्लीज़।
 
 **Translation:** OK, then please get it done.
+
+## 021-trust-page.md
+
+> 16:25 हाँ, एक चीज़ और ...
+
+**Translation:** Yes, one more thing: tell the bot to make a page called Trust, /trust, with all the working flows, the stack we used and the architecture. Then we'll send the email, with the password, ourselves.
