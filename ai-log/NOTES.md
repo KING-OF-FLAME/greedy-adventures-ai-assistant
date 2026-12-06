@@ -14,6 +14,10 @@ That plan was sent into this Claude Code session as five messages. Part 4 (the s
 - Skills hold the checklists for the three risky areas: chat cards and the booking-confirm step, grounding answers in site data, and matching the site's theme without the banned styles.
 - One phase = one commit, so the history shows the build step by step.
 - Facts live only in `src/data/site-data.json` and reach the model through tools, so answers can be checked against one file.
+- The model can read and propose, never write. Tools return data or tell the UI to draw a card; rows are written only by `/api/bookings` and `/api/callbacks`, after Confirm, with zod checks. That keeps the one rule that must never break out of the model's hands.
+- Knowledge is layered in `src/lib/knowledge/` (package overrides, approved answers, documents), each read on the server and merged on top of the site snapshot. The snapshot file is never edited, so the team's changes can be undone and the original facts stay checkable.
+- One storage interface (`src/lib/bookings/repo.ts`) with two back ends: Supabase in production, a JSON file locally. The whole flow runs with only a model key, and tests can't touch real data by accident.
+- The model is a setting (`AI_PROVIDER`, `AI_MODEL` in `src/lib/model.ts`), and the UI is headless (`useChat` plus own cards), so neither the provider nor a component kit dictates the design.
 
 ## Notes on the log
 - `prompts/` holds every message sent to the coding agent, in arrival order. Messages relayed from the planning chat came through with `>` and `&` escaped as `&gt;` and `&amp;`; those were turned back into `>` and `&`. Nothing else is changed.
@@ -110,3 +114,12 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
     - The model cited documents only some of the time, so the citation moved to the server (embedding similarity plus specific shared words; nothing for hand-offs).
   - New dependencies, with the reason: `unpdf` (PDF text in pure JS, runs on Vercel functions) and `mammoth` (DOCX text).
 
+- Delete, embed origins and the final video (prompt 018).
+  - Delete package: next to Hide, with a confirmation. Bookings now store the package name and price they were confirmed with, so a later edit or delete never changes an existing booking.
+  - Fewer needless hand-offs: the approved-answers instruction says not to offer a call back when the answer is complete (5 of 5 clean after, 1 in 3 before). "Needs an answer" drops a handed-off question once an approved answer covers it.
+  - `EMBED_ALLOWED_ORIGINS` set in Vercel Production; the live `/embed` now allows greedyadventures.com, www and the local test page. Checked on a page from another origin.
+  - Final video: 2:44, 18 scenes of the production build plus a 40 s architecture section (one slide stepped through flow, grounding, storage and team side, then the stack). The embed scene is a separate take against the live deployment. Audio AAC 48 kHz stereo, about -16 LUFS. Test data removed from Supabase afterwards.
+- README polish (prompt 019).
+  - Title and rows of shields badges under the hero, in neutral colours.
+  - Rounded corners baked into every README screenshot, GIF and the video poster (GitHub strips CSS). JPGs became PNGs to carry the transparent corners.
+  - Wording updated for the features added since prompt 017. No feature changes.

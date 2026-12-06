@@ -29,8 +29,6 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 
 [Demo](#demo) · [Screenshots](#screenshots) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Add it to a website](#add-it-to-a-website) · [Chat SDK](#chat-sdk-and-why) · [Model](#model-and-why) · [What's missing](#whats-missing) · [AI log](#ai-log) · [Creator](#creator)
 
-**Live demo:** [greedy-adventures-ai-assistant.vercel.app](https://greedy-adventures-ai-assistant.vercel.app)
-
 </div>
 
 ---
@@ -46,7 +44,7 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 <div align="center">
 <a href="docs/demo/demo.mp4"><img src="docs/demo/poster.png" alt="Demo video: a 2 minute 44 second walkthrough of the chat, booking, call back, embed, admin page, lead email, teaching the assistant, document search and the architecture" width="80%"></a>
 <br>
-<sub><b><a href="docs/demo/demo.mp4">Watch the 2:45 demo</a></b> (MP4, voiceover and captions): chat, booking, call back, embed, admin page, lead email, teaching it answers and prices, document search with sources, and a closing look at the architecture and stack. Script and captions: <a href="docs/demo">docs/demo</a>.</sub>
+<sub><b><a href="docs/demo/demo.mp4">Watch the 2:44 demo</a></b> (MP4, voiceover and captions): chat, booking, call back, embed, admin page, lead email, teaching it answers and prices, document search with sources, and a closing look at the architecture and stack. Script and captions: <a href="docs/demo">docs/demo</a>.</sub>
 </div>
 
 <br>
@@ -89,10 +87,13 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 - **Package cards** with photo, price as the package page shows it (฿, AED, ₹ or $, per person, never converted), what's included and a "Book this" button.
 - **Photos and videos** in the chat, from the site's own media.
 - **Booking card** with a date picker (today onwards), a people stepper, name and WhatsApp number. The model can only show the card. The row is written by `POST /api/bookings` when the user presses **Confirm**.
-- **Grounded answers.** Every fact comes from [`src/data/site-data.json`](src/data/site-data.json). Questions the site doesn't answer (age for most jumps, time slots, a phone number, refunds beyond the stated policy) get "I'm not sure" and a **call-back card**.
+- **Grounded answers.** Every booking fact (prices, packages, inclusions, requirements) comes from [`src/data/site-data.json`](src/data/site-data.json) and what the team adds in `/admin`. Questions the site doesn't answer (age for most jumps, time slots, a phone number, refunds beyond the stated policy) get "I'm not sure" and a **call-back card**.
+- **General questions answered too.** What freefall feels like, what to wear, nerves: short answers from general knowledge, marked as general guidance, with no Greedy Adventures facts made up.
 - **Replies in the user's language**, in 1-3 short sentences.
 - **Embeddable** on any website with one script tag, limited to the sites you allow.
 - **Admin page** at `/admin`, behind a password: booking and call-back requests, newest first, with CSV download. The team never needs to open Supabase.
+- **The team can teach it.** Answers marked not helpful and handed-off questions wait under **Needs an answer**; one written answer is used from the next question. Packages and prices can be edited, hidden or deleted, and uploaded PDF, Word or text guides are searched, with the document named under the answer.
+- **Lead emails** for every booking request and call back, to an address set in `/admin`.
 
 ---
 
@@ -205,7 +206,8 @@ Eval run: [`ai-log/tests/rag-run.md`](ai-log/tests/rag-run.md). Sample documents
 
 ```
 src/
-  app/                 page, layout, embed, admin, api/chat, api/bookings, api/callbacks
+  app/                 page, layout, embed, admin, api/chat, api/bookings, api/callbacks,
+                       api/feedback, api/keepalive
   data/                site-data.json (only source of facts), SOURCES.md
   lib/                 data loader, model setup, prompt, tools, bookings repo + schema, admin auth,
                        knowledge/ (faqs, catalog overrides, documents + hybrid search)
@@ -214,6 +216,7 @@ src/
   components/cards/    PackageCard, MediaCard, BookingCard, HandoffCard
 public/embed.js        script tag loader for other sites
 examples/              embed test page
+scripts/demo/          demo video: recording, architecture slide, build
 docs/                  INTEGRATION.md, README images, demo video, sample documents
 supabase/migrations/   bookings, callbacks, settings, feedback, faqs, packages, documents (pgvector)
 ai-log/                prompts, AI system, notes, test runs
@@ -323,7 +326,7 @@ The chat can run on any site, including greedyadventures.com, with one tag. The 
 <script src="https://greedy-adventures-ai-assistant.vercel.app/embed.js" defer></script>
 ```
 
-That is the live deployment. The host site's origin must be listed in `EMBED_ALLOWED_ORIGINS` on the deployment, or the browser refuses to show the chat iframe. On a subdomain of your own (for example `chat.greedyadventures.com`), use that host instead.
+That is the live deployment. The host site's origin must be listed in `EMBED_ALLOWED_ORIGINS` on the deployment, or the browser refuses to show the chat iframe. On the live deployment, `greedyadventures.com` and `www.greedyadventures.com` are already allowed, so the tag works there as is. On a subdomain of your own (for example `chat.greedyadventures.com`), use that host instead.
 
 <div align="center">
 <img src="docs/readme/embed.png" alt="A plain test page on another origin with the Ask us chat open, loaded by one script tag" width="90%">
@@ -374,11 +377,11 @@ Honest list of what this does not do yet:
 
 - **No payment.** Confirm sends a booking request; the team confirms on WhatsApp. A payment gateway (Razorpay or Stripe) would come after a confirmed slot.
 - **No WhatsApp message is sent.** The team gets an email for each new lead (when SMTP is set up), but the customer gets no message yet.
-- **Admin has one shared password.** No per-person logins, and no status changes on requests (confirmed, cancelled) yet. Answers and packages can be edited.
+- **Admin has one shared password.** No per-person logins, and no status changes on requests (confirmed, cancelled) yet.
 - **No time slots.** The site doesn't publish them, so the card asks for a date only.
 - **The site disagrees with itself in places** (homepage card prices vs package pages, Pokhara altitude 10,000 vs 13,000 ft). The chat uses package-page values; the list is in [`src/data/SOURCES.md`](src/data/SOURCES.md).
 - **Data is a snapshot** taken from the site on 6 Dec 2026, not a live sync.
-- **Extra call-back card sometimes.** If the model adds "a person can call you" after a full answer, the UI shows the call-back card too. Harmless, slightly noisy.
+- **Rare extra call-back card.** The model can still offer a call back after a full answer. The instructions now forbid it when the answer is complete (5 of 5 clean after the change), but it is a model behaviour, not a hard rule.
 - **Groq and Gemini not tested** against the grounding questions.
 - **The small model is less polished.** `gpt-4.1-mini` sometimes writes a slightly longer reply or makes a typo in Hindi. The facts stayed right in every test run.
 - **Left out of the homepage:** the memories gallery and the blog section.
@@ -398,7 +401,7 @@ This project was built with Claude Code. Everything that steered it is in [`ai-l
 | [`ai-log/PROMPTS-TRANSLATED.md`](ai-log/PROMPTS-TRANSLATED.md) | Hindi and Hinglish prompts with English translations |
 | [`ai-log/system/`](ai-log/system) | `CLAUDE.md`, the three skills, the planner/builder/tester agents |
 | [`ai-log/NOTES.md`](ai-log/NOTES.md) | how it started, the phase plan, decisions and what changed |
-| [`ai-log/tests/`](ai-log/tests) | grounding test runs for `gpt-4.1` and `gpt-4.1-mini` |
+| [`ai-log/tests/`](ai-log/tests) | grounding runs (`gpt-4.1`, `gpt-4.1-mini`, general questions), the learning-loop run and the RAG eval |
 
 Part 4 of the brief arrived after Part 5, so the prompt files are numbered in the order they arrived.
 

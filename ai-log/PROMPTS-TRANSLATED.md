@@ -197,3 +197,13 @@ Each original line is copied exactly from the file in [`prompts/`](prompts), fol
 > और कंप्लीट वीडियो रेडी कर दे। ...
 
 **Translation:** And get the complete video ready. Keep it at least 2 to 2.5 minutes and 3 minutes at most, no longer than that. I don't want it boring.
+
+## 019-readme-polish-and-rounded-images.md
+
+> 16:09 क्या तरीका है, क्या हम एक ड्राइव बनाए ...
+
+**Translation:** What's the best way: should we make a Drive with all the resources and the video tutorial, and give them the GitHub repo too? Did you polish the repo? Like I said, you've added the images nicely, but not that one touch: the rectangle-style badges on top, like in the workout repo and the others. Can you add those here? Or would it look worse, or is it fine as it is?
+
+> 16:13 कि नहीं उसको कर्व्स में ऐड कर सकते हो ...
+
+**Translation:** Or can you give them curves, rounded corners, on all the screenshots? It looks better. Just do that and tell me what's needed. After that, polish everything. And check the mail and the form for which fields they ask for, so we can see what to send there. Keep the AI logs really good, and don't add my unnecessary chatter.

@@ -15,7 +15,7 @@ Everything that steered this build, in the order it happened. The brief asks for
   | मीन (mean) | main (the git branch) |
   | रेडमी (Redmi) | README |
 
-- **Two chats.** Yash planned in a separate Claude chat and used it to coordinate this build session. His own messages were relayed into this session verbatim, with the server attaching the original text, so files 010, 012, 013, 015, 016 and 017 hold his words exactly as he typed them, not a summary. The planning chat's own note sits beside them where there was one.
+- **Two chats.** Yash planned in a separate Claude chat and used it to coordinate this build session. His own messages were relayed into this session verbatim, with the server attaching the original text, so files 010, 012, 013, 015, 016, 017, 018 and 019 hold his words exactly as he typed them, not a summary. The planning chat's own note sits beside them where there was one.
 - **Translations.** [`PROMPTS-TRANSLATED.md`](PROMPTS-TRANSLATED.md) repeats every Hindi or Hinglish line, unchanged, with a plain English translation under it. The translations sit in that companion file instead of in the prompt files themselves, so the originals stay byte-for-byte as they arrived (the brief requires them unedited). A check confirms every quoted line matches its source file exactly. Prompts written in English are not repeated there.
 - **Order.** Part 4 of the brief failed to send the first time and arrived after Part 5, so it is file 006. Files are numbered in the order they arrived.
 
@@ -41,6 +41,7 @@ Everything that steered this build, in the order it happened. The brief asks for
 | [`016-merge-test-email-and-longer-demo.md`](prompts/016-merge-test-email-and-longer-demo.md) | Merge to main for the Vercel import. Test the lead email with his own address. A new 1.5 to 2 minute demo with no pauses, covering the admin panel and the email. |
 | [`017-keepalive-knowledge-and-rag.md`](prompts/017-keepalive-knowledge-and-rag.md) | Daily keep-alive so Supabase never pauses. Mail server settings in `/admin`. Answer general questions. Feedback, approved answers, packages and document upload with RAG in `/admin`, within an hour. A final 2 to 2.5 minute video with everything. |
 | [`018-delete-package-embed-origins-and-tech-section.md`](prompts/018-delete-package-embed-origins-and-tech-section.md) | A Delete package button. The session sets the embed origins in Vercel itself. The final video ends with the architecture, flow and tech stack, 2 to 3 minutes and never longer. |
+| [`019-readme-polish-and-rounded-images.md`](prompts/019-readme-polish-and-rounded-images.md) | Badges under the README title, rounded corners on every screenshot, then a final polish of the repo and the AI log. No feature changes. |
 
 ## The rest of this folder
 
@@ -48,4 +49,4 @@ Everything that steered this build, in the order it happened. The brief asks for
 |---|---|
 | [`system/`](system) | The AI system: `CLAUDE.md`, the three skills and the three subagents, as used |
 | [`NOTES.md`](NOTES.md) | How it started, how it was planned, and what each phase did and found |
-| [`tests/`](tests) | Raw grounding test runs for `gpt-4.1` and `gpt-4.1-mini` |
+| [`tests/`](tests) | Raw test runs: grounding (`gpt-4.1`, `gpt-4.1-mini`, general questions), the learning loop and the RAG eval |
