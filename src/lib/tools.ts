@@ -1,6 +1,7 @@
 import { tool, type InferUITools, type UIDataTypes, type UIMessage } from "ai";
 import { z } from "zod";
-import { data, fromPrice, getDestination, getExperience, getExperiences } from "@/lib/data";
+import { data, fromPrice, getDestination, getExperience, getExperiences, getPackage } from "@/lib/data";
+import { MAX_PEOPLE } from "@/lib/bookings/schema";
 
 // Every fact the assistant states comes from one of these tools, and every
 // tool reads only src/data/site-data.json. Each card in the chat renders the
@@ -103,6 +104,44 @@ export const tools = {
       const e = getExperience(id);
       if (!e) return notFound(id);
       return { found: true as const, id: e.id, name: e.name, photos: e.media.photos, videos: e.media.videos };
+    },
+  }),
+
+  proposeBooking: tool({
+    description:
+      "Show a booking card for one package so the user can pick a date, number of people, name and WhatsApp number, " +
+      "then press Confirm. This does NOT book or save anything: only the user's Confirm sends the request. " +
+      "Use it when the user wants to book a specific package. Pass a date (YYYY-MM-DD) or people only if the user said them.",
+    inputSchema: z.object({
+      experienceId: experienceId,
+      packageId: z.string().describe("Package id from getExperience"),
+      date: z.iso.date().optional().describe("Preferred date if the user gave one"),
+      people: z.int().min(1).max(MAX_PEOPLE).optional(),
+    }),
+    execute: async ({ experienceId, packageId, date, people }) => {
+      const e = getExperience(experienceId);
+      const p = e && getPackage(experienceId, packageId);
+      if (!e || !p) {
+        return {
+          shown: false as const,
+          message: "That package is not offered for this experience. Call getExperience to see the package ids.",
+        };
+      }
+      return {
+        shown: true as const,
+        saved: false,
+        experienceId: e.id,
+        experienceName: e.name,
+        location: e.location,
+        packageId: p.id,
+        packageName: p.name,
+        price: p.price,
+        photo: e.media.hero,
+        date: date ?? null,
+        people: people ?? 1,
+        maxPeople: MAX_PEOPLE,
+        note: "Card shown. Nothing is saved until the user presses Confirm on the card.",
+      };
     },
   }),
 

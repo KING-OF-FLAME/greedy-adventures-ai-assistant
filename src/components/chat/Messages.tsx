@@ -1,6 +1,7 @@
 "use client";
 
 import type { ChatMessage } from "@/lib/tools";
+import { BookingCard } from "@/components/cards/BookingCard";
 import { Carousel } from "@/components/cards/Carousel";
 import { ExperienceTile } from "@/components/cards/ExperienceTile";
 import { MediaCard } from "@/components/cards/MediaCard";
@@ -74,6 +75,12 @@ function Part({ part, onAsk }: { part: ChatMessage["parts"][number]; onAsk: (tex
       const out = part.output;
       if (!out.found) return null;
       return <MediaCard name={out.name} photos={out.photos} videos={out.videos} />;
+    }
+
+    case "tool-proposeBooking": {
+      if (part.state === "output-error") return <ToolError />;
+      if (part.state !== "output-available") return <Loading text="Preparing the booking card" />;
+      return part.output.shown ? <BookingCard proposal={part.output} /> : null;
     }
 
     default:
