@@ -162,7 +162,7 @@ async function AdminBody() {
 
       <NeedsAnswer
         feedback={feedback}
-        handoffs={callbacks.slice(0, 10).filter((c) => !faqs.some((f) => f.question.toLowerCase() === c.topic.toLowerCase()))}
+        handoffs={callbacks.slice(0, 10).filter((c) => !faqs.some((f) => sameQuestion(f.question, c.topic)))}
       />
       <Answers faqs={faqs} />
       <Packages experiences={data.experiences} overrides={overrides} />
@@ -235,3 +235,11 @@ function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
 function Note({ children }: { children: ReactNode }) {
   return <p className="mt-10 max-w-xl rounded-card border border-line p-5 text-[14px] text-ink">{children}</p>;
 }
+
+/** True when a handed-off topic is already covered by an approved question ("parking at the dropzone" vs "Is there parking at the dropzone?"). */
+function sameQuestion(a: string, b: string) {
+  const n = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const [x, y] = [n(a), n(b)];
+  return x.length > 0 && y.length > 0 && (x.includes(y) || y.includes(x));
+}
+

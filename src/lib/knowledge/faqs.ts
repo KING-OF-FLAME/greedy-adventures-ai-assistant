@@ -33,6 +33,7 @@ export function faqInstructions(faqs: Faq[]): string {
   const list = faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n\n");
   return `\n\nAnswers approved by the Greedy Adventures team
 - These count as booking facts, exactly like tool results. When a question matches one, answer from it and do not call offerCallback for that point.
+- If the approved answers and tool results together answer everything the user asked, do not call offerCallback at all and do not mention a call back.
 
 ${list}`;
 }
