@@ -1,26 +1,75 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design tokens, taken from greedyadventures.com (its :root variables and
+ * component styles, read on 6 Dec 2026). Components use these names only;
+ * no raw colour values outside this file.
+ */
+@theme {
+  --color-ink: #111111;
+  --color-ink-2: #2b2b2b;
+  --color-muted: #6b6b6b;
+  --color-muted-2: #8a8a8a;
+  --color-mist: #f3f4f6;
+  --color-line: #e7e7e7;
+  --color-night: #0a0a0a;
+  --color-sky: #2f6fc4;
+  --color-danger: #c62828;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-league-gothic), "Oswald", "Arial Narrow", sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-card: 16px;
+  --radius-place: 20px;
+  --radius-tag: 8px;
+
+  --shadow-lift: 0 18px 36px -18px rgb(0 0 0 / 0.35);
+  --shadow-tag: 0 4px 12px -4px rgb(0 0 0 / 0.25);
+  --shadow-panel: 0 24px 64px -24px rgb(0 0 0 / 0.35);
+
+  --animate-dot: dot 1.2s ease-in-out infinite;
+  @keyframes dot {
+    0%, 80%, 100% { opacity: 0.25; }
+    40% { opacity: 1; }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white text-ink font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.015em;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

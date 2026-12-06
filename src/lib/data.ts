@@ -26,6 +26,15 @@ export type Package = {
 export type Step = { title: string; text: string };
 export type Faq = { q: string; a: string };
 
+export type CardIcon = "pin" | "camera" | "mountain" | "timer" | "altitude" | "parachute" | "badge" | "backpack";
+
+/** How the homepage shows the experience, copied from the site's own cards. */
+export type ExperienceCard = {
+  order: number;
+  tag: string;
+  meta: { icon: CardIcon; text: string }[];
+};
+
 export type Experience = {
   id: string;
   kind: "tandem" | "course";
@@ -53,16 +62,19 @@ export type Experience = {
     weight: string | null;
   };
   media: { hero: Media; photos: Media[]; videos: Video[] };
+  card: ExperienceCard;
 };
 
 export type Destination = {
   id: string;
   name: string;
   country: string;
+  /** ISO 3166 code for the flag-icons set the site uses. */
+  flag: string;
   url: string | null;
   tagline?: string;
   note?: string;
-  image?: Media;
+  image: Media;
   homepage_card: { altitude: string; from: string } | null;
   experience_ids: string[];
 };
@@ -75,6 +87,8 @@ export type SiteData = {
     name: string;
     tagline: string;
     subtitle: string;
+    logo: string;
+    hero_image: Media;
     promises: { title: string; text: string }[];
     contact: {
       method: "call_back_form";
@@ -124,4 +138,23 @@ export function getDestination(id: string): Destination | undefined {
 /** Lowest package price of an experience, as shown on its package page. */
 export function fromPrice(e: Experience): Price {
   return e.packages.reduce((min, p) => (p.price.amount < min.price.amount ? p : min)).price;
+}
+
+export function getCards(kind: Experience["kind"]): Experience[] {
+  return data.experiences.filter((e) => e.kind === kind).sort((a, b) => a.card.order - b.card.order);
+}
+
+/**
+ * Altitude and "From" price for a destination card. The site's homepage cards
+ * disagree with its package pages for some places, so the package pages win
+ * (see price_mismatches and the README).
+ */
+export function destinationSummary(d: Destination): { altitude: string; from: string } | null {
+  if (!d.homepage_card) return null;
+  const tandem = d.experience_ids.map(getExperience).find((e) => e?.kind === "tandem");
+  const fix = data.price_mismatches.find((m) => tandem && m.experience_id === tandem.id && m.field === "altitude");
+  return {
+    altitude: fix ? fix.use : d.homepage_card.altitude,
+    from: tandem ? fromPrice(tandem).display : d.homepage_card.from,
+  };
 }

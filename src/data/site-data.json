@@ -36,6 +36,11 @@
       "phone": null,
       "email": null,
       "whatsapp": null
+    },
+    "logo": "https://v2studio.greedyadventures.com/brand/greedy-adventures.png",
+    "hero_image": {
+      "url": "https://images.unsplash.com/photo-1659901992446-832c80b26354",
+      "alt": "Two skydivers in freefall against a blue sky"
     }
   },
   "destinations": [
@@ -43,6 +48,7 @@
       "id": "pattaya",
       "name": "Pattaya",
       "country": "Thailand",
+      "flag": "th",
       "url": null,
       "homepage_card": {
         "altitude": "13,000 ft",
@@ -52,79 +58,96 @@
         "pattaya-sea-view-tandem",
         "pattaya-aff-course",
         "pattaya-a-license-course"
-      ]
+      ],
+      "image": {
+        "url": "https://images.unsplash.com/photo-1644902617098-45abe72a7445",
+        "alt": "The carved wooden Sanctuary of Truth temple in Pattaya"
+      }
     },
     {
       "id": "nepal",
       "name": "Nepal",
       "country": "Nepal",
+      "flag": "np",
       "url": "https://greedyadventures.com/destinations/nepal",
       "tagline": "The Himalaya, wild rivers and the world's highest trails",
       "homepage_card": {
         "altitude": "10,000 ft",
         "from": "US$400"
       },
-      "image": {
-        "url": "https://v2studio.greedyadventures.com/api/public/media/82db9a6f-c4ee-4dd8-b228-fb02614a97a7",
-        "alt": "Tandem pair in freefall with snow-covered mountains behind them"
-      },
       "experience_ids": [
         "pokhara-tandem"
-      ]
+      ],
+      "image": {
+        "url": "https://images.unsplash.com/photo-1582466520428-6241f6cae6a9",
+        "alt": "The snow-capped Machapuchare peak above Pokhara, Nepal"
+      }
     },
     {
       "id": "mount-abu",
       "name": "Mount Abu",
       "country": "India",
+      "flag": "in",
       "url": "https://greedyadventures.com/destinations/mount-abu",
       "tagline": "Granite cliffs, forest trails and cool air above the desert",
       "homepage_card": {
         "altitude": "10,000 ft",
         "from": "₹29,999"
       },
-      "image": {
-        "url": "https://v2studio.greedyadventures.com/api/public/media/f6240ed8-204e-4df2-989d-34694b2378e6",
-        "alt": "Tandem freefall above Mount Abu"
-      },
       "experience_ids": [
         "mount-abu-tandem"
-      ]
+      ],
+      "image": {
+        "url": "https://images.unsplash.com/photo-1630825828191-6f14ad0b84b8",
+        "alt": "Nakki Lake and the hills of Mount Abu"
+      }
     },
     {
       "id": "dubai",
       "name": "Dubai",
       "country": "United Arab Emirates",
+      "flag": "ae",
       "url": "https://greedyadventures.com/destinations/dubai",
       "tagline": "Desert dunes, warm sea and a skyline like nowhere else",
       "homepage_card": {
         "altitude": "13,000 ft",
         "from": "AED 2,199"
       },
-      "image": {
-        "url": "https://v2studio.greedyadventures.com/api/public/media/c3792264-83ad-49ca-9124-ff64156dbbc6",
-        "alt": "Arms out in freefall with Palm Jumeirah below"
-      },
       "experience_ids": [
         "dubai-palm-tandem"
-      ]
+      ],
+      "image": {
+        "url": "https://images.unsplash.com/photo-1640968272493-8bc83db2cf41",
+        "alt": "A tandem skydiver in freefall above Palm Jumeirah, Dubai"
+      }
     },
     {
       "id": "indonesia",
       "name": "Indonesia",
       "country": "Indonesia",
+      "flag": "id",
       "url": null,
       "homepage_card": null,
       "experience_ids": [],
-      "note": "Listed on the homepage with no experiences or prices."
+      "note": "Listed on the homepage with no experiences or prices.",
+      "image": {
+        "url": "https://images.unsplash.com/photo-1537996194471-e657df975ab4",
+        "alt": "A multi-tiered Balinese temple reflected in a calm lake in Bali, Indonesia"
+      }
     },
     {
       "id": "russia",
       "name": "Russia",
       "country": "Russia",
+      "flag": "ru",
       "url": null,
       "homepage_card": null,
       "experience_ids": [],
-      "note": "Listed on the homepage with no experiences or prices. Homepage photos mention a wind tunnel and a student course in Russia, but no package is offered."
+      "note": "Listed on the homepage with no experiences or prices. Homepage photos mention a wind tunnel and a student course in Russia, but no package is offered.",
+      "image": {
+        "url": "https://images.unsplash.com/photo-1520106212299-d99c443e4568",
+        "alt": "Saint Basil’s Cathedral in Moscow, Russia, lit up against the night sky"
+      }
     }
   ],
   "experiences": [
@@ -325,6 +348,20 @@
             "caption": "Feet on the grass, heart still up there"
           }
         ]
+      },
+      "card": {
+        "order": 2,
+        "tag": "4-5 hours",
+        "meta": [
+          {
+            "icon": "mountain",
+            "text": "13,000 ft"
+          },
+          {
+            "icon": "timer",
+            "text": "60s freefall"
+          }
+        ]
       }
     },
     {
@@ -484,6 +521,20 @@
           {
             "url": "https://v2studio.greedyadventures.com/api/public/media/4faeba80-d668-4d05-a5e4-2748451411f0",
             "caption": "Floating down to the skyline"
+          }
+        ]
+      },
+      "card": {
+        "order": 1,
+        "tag": "4 hours",
+        "meta": [
+          {
+            "icon": "pin",
+            "text": "Palm Dropzone, Dubai"
+          },
+          {
+            "icon": "camera",
+            "text": "Photos and edited video"
           }
         ]
       }
@@ -682,6 +733,20 @@
           {
             "url": "https://v2studio.greedyadventures.com/api/public/media/9161b886-c32a-4a37-b53a-de4208757d29",
             "caption": "The valley beneath your feet"
+          }
+        ]
+      },
+      "card": {
+        "order": 3,
+        "tag": "3–4 hours",
+        "meta": [
+          {
+            "icon": "pin",
+            "text": "Mount Abu / Abu Road"
+          },
+          {
+            "icon": "altitude",
+            "text": "About 10,000 ft"
           }
         ]
       }
@@ -903,6 +968,20 @@
             "caption": "Then, sudden silence"
           }
         ]
+      },
+      "card": {
+        "order": 4,
+        "tag": "3 hours",
+        "meta": [
+          {
+            "icon": "mountain",
+            "text": "Annapurna and Phewa Lake"
+          },
+          {
+            "icon": "altitude",
+            "text": "13,000 ft, as advertised"
+          }
+        ]
       }
     },
     {
@@ -1045,6 +1124,20 @@
           {
             "url": "https://v2studio.greedyadventures.com/api/public/media/544aa821-44b4-4358-9806-5f9b51e0939e",
             "caption": "Every jump, debriefed on video"
+          }
+        ]
+      },
+      "card": {
+        "order": 2,
+        "tag": "8 days",
+        "meta": [
+          {
+            "icon": "parachute",
+            "text": "7 Jumps"
+          },
+          {
+            "icon": "backpack",
+            "text": "Equipment Included"
           }
         ]
       }
@@ -1207,6 +1300,20 @@
           {
             "url": "https://v2studio.greedyadventures.com/api/public/media/fe38bb6f-f2d0-49da-98f9-66aed16f81ee",
             "caption": "Theory and the written exam"
+          }
+        ]
+      },
+      "card": {
+        "order": 1,
+        "tag": "16 days",
+        "meta": [
+          {
+            "icon": "parachute",
+            "text": "25 Jumps"
+          },
+          {
+            "icon": "badge",
+            "text": "USPA A License"
           }
         ]
       }
