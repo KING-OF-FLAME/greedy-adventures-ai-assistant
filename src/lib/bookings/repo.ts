@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { getPackage } from "@/lib/data";
 import type { Booking, BookingInput, CallbackInput } from "./schema";
 
 // Rows are stored in Supabase Postgres through its REST API (PostgREST), using
@@ -29,6 +30,11 @@ type BookingRow = {
   whatsapp: string;
   status: "requested";
   created_at: string;
+  // Package name and price at the moment Confirm was pressed (null on rows
+  // saved before these columns existed).
+  package_name?: string | null;
+  price_amount?: number | null;
+  currency?: string | null;
 };
 
 export class StorageNotConfigured extends Error {}
@@ -89,9 +95,13 @@ export async function insertMany(table: Table, rows: Record<string, unknown>[]):
 }
 
 export async function saveBooking(input: BookingInput): Promise<Booking> {
+  const pkg = getPackage(input.experienceId, input.packageId);
   const r = await insert<BookingRow>("bookings", {
     experience_id: input.experienceId,
     package_id: input.packageId,
+    package_name: pkg?.name ?? null,
+    price_amount: pkg?.price.amount ?? null,
+    currency: pkg?.price.currency ?? null,
     date: input.date,
     people: input.people,
     name: input.name,

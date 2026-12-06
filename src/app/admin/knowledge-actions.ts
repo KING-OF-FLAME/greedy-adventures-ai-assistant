@@ -96,6 +96,7 @@ export async function savePackage(_: FormState, form: FormData): Promise<FormSta
     currency: v.currency,
     included: v.included.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 20),
     removed: false,
+    deleted: false,
   };
   try {
     await upsertCatalog(row);
@@ -106,13 +107,16 @@ export async function savePackage(_: FormState, form: FormData): Promise<FormSta
   return done(`Saved ${v.name}. The assistant shows it from the next question.`);
 }
 
-export async function removePackage(form: FormData) {
+/** Hides a package (it can be shown again) or, with delete, removes it for good. */
+async function hideOrDelete(form: FormData, deleted: boolean) {
   if (!(await isAdmin())) return;
   const experienceId = String(form.get("experienceId"));
   const packageId = String(form.get("packageId"));
   const e = data.experiences.find((x) => x.id === experienceId);
   const p = e?.packages.find((x) => x.id === packageId);
   if (!p) return;
+  // The row keeps the name and price, so the package is still known; existing
+  // bookings also keep the name and price saved when they were confirmed.
   await upsertCatalog({
     experience_id: experienceId,
     package_id: packageId,
@@ -122,9 +126,18 @@ export async function removePackage(form: FormData) {
     currency: p.price.currency,
     included: p.included,
     removed: true,
+    deleted,
   });
   await refreshCatalog(true);
   revalidatePath("/admin");
+}
+
+export async function removePackage(form: FormData) {
+  await hideOrDelete(form, false);
+}
+
+export async function deletePackage(form: FormData) {
+  await hideOrDelete(form, true);
 }
 
 /** Drops the admin's change, so the package is back to what the site data says (or gone, if it was added). */

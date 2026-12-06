@@ -1,5 +1,7 @@
 import { getExperience, getPackage } from "@/lib/data";
 import { formatTotal } from "@/lib/format";
+import { displayPrice } from "@/lib/knowledge/catalog";
+import type { Price } from "@/lib/data";
 import type { StoredBooking, StoredCallback } from "@/lib/bookings/repo";
 
 // Rows as the team reads them, shared by the admin tables and the CSV export.
@@ -9,14 +11,20 @@ export const reference = (id: string) => `GA-${id.slice(0, 8).toUpperCase()}`;
 export function bookingView(b: StoredBooking) {
   const experience = getExperience(b.experience_id);
   const pkg = getPackage(b.experience_id, b.package_id);
+  // The price saved with the booking wins, so later edits or a deleted package
+  // do not change what the customer confirmed.
+  const price: Price | undefined =
+    b.price_amount != null && b.currency
+      ? { amount: Number(b.price_amount), currency: b.currency as Price["currency"], display: displayPrice(Number(b.price_amount), b.currency), per: "person" }
+      : pkg?.price;
   return {
     received: b.created_at,
     reference: reference(b.id),
     experience: experience?.name ?? b.experience_id,
-    package: pkg?.name ?? b.package_id,
+    package: b.package_name ?? pkg?.name ?? b.package_id,
     date: b.date,
     people: b.people,
-    total: pkg ? formatTotal(pkg.price, b.people) : "",
+    total: price ? formatTotal(price, b.people) : "",
     name: b.name,
     whatsapp: b.whatsapp,
     status: b.status,

@@ -4,7 +4,8 @@ import { data, type Experience, type Package, type Price } from "@/lib/data";
 // Packages added or edited in /admin (table catalog_packages) are applied on
 // top of src/data/site-data.json. The chat, the booking check and the lead
 // emails all read packages through src/lib/data, so after refreshCatalog() they
-// see the admin's prices and inclusions. Rows marked removed hide a package.
+// see the admin's prices and inclusions. Rows marked removed hide a package;
+// deleted ones are removed as well and drop out of the admin list.
 
 export type CatalogRow = {
   id: string;
@@ -18,6 +19,8 @@ export type CatalogRow = {
   currency: string;
   included: string[];
   removed: boolean;
+  /** Deleted in /admin: hidden like removed, and no longer listed there either. */
+  deleted?: boolean;
 };
 
 const base: Experience[] = structuredClone(data.experiences);

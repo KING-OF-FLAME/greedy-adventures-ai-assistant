@@ -3,9 +3,9 @@ import type { Faq } from "@/lib/knowledge/faqs";
 import type { Experience } from "@/lib/data";
 import { formatReceived } from "@/lib/admin/rows";
 import type { DocumentRow } from "@/lib/knowledge/documents";
-import { deleteFaq, dismissDraft, dismissFeedback, removeDocument, removePackage, resetPackage } from "./knowledge-actions";
+import { deleteFaq, deletePackage, dismissDraft, dismissFeedback, removeDocument, removePackage, resetPackage } from "./knowledge-actions";
 import { DocumentUpload } from "./DocumentUpload";
-import { FaqForm, PackageForm } from "./KnowledgeForms";
+import { ConfirmButton, FaqForm, PackageForm } from "./KnowledgeForms";
 
 export type FeedbackRow = { id: string; created_at: string; rating: "up" | "down"; question: string; answer: string; resolved: boolean };
 
@@ -145,6 +145,13 @@ export function Packages({ experiences, overrides }: { experiences: Experience[]
                             <input type="hidden" name="packageId" value={p.id} />
                             <button className={ghost}>Hide package</button>
                           </form>
+                          <form action={deletePackage}>
+                            <input type="hidden" name="experienceId" value={e.id} />
+                            <input type="hidden" name="packageId" value={p.id} />
+                            <ConfirmButton message="Delete this package permanently?" className={`${ghost} hover:border-danger hover:text-danger`}>
+                              Delete package
+                            </ConfirmButton>
+                          </form>
                           {o && (
                             <form action={resetPackage}>
                               <input type="hidden" name="id" value={o.id} />
@@ -159,7 +166,7 @@ export function Packages({ experiences, overrides }: { experiences: Experience[]
               })}
             </ul>
             {overrides
-              .filter((r) => r.experience_id === e.id && r.removed)
+              .filter((r) => r.experience_id === e.id && r.removed && !r.deleted)
               .map((r) => (
                 <form key={r.id} action={resetPackage} className="mt-2 flex items-center gap-3 text-[13px] text-muted">
                   <input type="hidden" name="id" value={r.id} />
