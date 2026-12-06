@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="230" viewBox="0 0 1200 230" role="img" aria-label="At a glance: 12 packages, 4 first-timer tandem jumps, 11 of 11 grounding questions passed, 0 rows saved before Confirm, 1 script tag to embed">
+<rect x="0.5" y="0.5" width="1199" height="229" rx="20" fill="#ffffff" stroke="#e7e7e7"/>
+<text x="40" y="46" font-family="Inter,Helvetica,Arial,sans-serif" font-size="13" font-weight="600" letter-spacing="2.4" fill="#6b6b6b">AT A GLANCE</text>
+<text x="40" y="140" font-family="Inter,Helvetica,Arial,sans-serif" font-size="60" font-weight="700" letter-spacing="-2" fill="#111111">12</text>
+<text x="40" y="172" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#111111">packages, priced as</text>
+<text x="40" y="193" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#6b6b6b">on each package page</text>
+<line x1="252" y1="80" x2="252" y2="196" stroke="#e7e7e7"/>
+<text x="264" y="140" font-family="Inter,Helvetica,Arial,sans-serif" font-size="60" font-weight="700" letter-spacing="-2" fill="#111111">4</text>
+<text x="264" y="172" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#111111">first-timer</text>
+<text x="264" y="193" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#6b6b6b">tandem jumps</text>
+<line x1="476" y1="80" x2="476" y2="196" stroke="#e7e7e7"/>
+<text x="488" y="140" font-family="Inter,Helvetica,Arial,sans-serif" font-size="60" font-weight="700" letter-spacing="-2" fill="#111111">11/11</text>
+<text x="488" y="172" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#111111">grounding questions</text>
+<text x="488" y="193" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#6b6b6b">passed on gpt-4.1-mini</text>
+<line x1="700" y1="80" x2="700" y2="196" stroke="#e7e7e7"/>
+<text x="712" y="140" font-family="Inter,Helvetica,Arial,sans-serif" font-size="60" font-weight="700" letter-spacing="-2" fill="#111111">0</text>
+<text x="712" y="172" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#111111">rows saved before</text>
+<text x="712" y="193" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#6b6b6b">the user presses Confirm</text>
+<line x1="924" y1="80" x2="924" y2="196" stroke="#e7e7e7"/>
+<text x="936" y="140" font-family="Inter,Helvetica,Arial,sans-serif" font-size="60" font-weight="700" letter-spacing="-2" fill="#111111">1</text>
+<text x="936" y="172" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#111111">script tag to add it</text>
+<text x="936" y="193" font-family="Inter,Helvetica,Arial,sans-serif" font-size="15" fill="#6b6b6b">to any website</text>
+</svg>

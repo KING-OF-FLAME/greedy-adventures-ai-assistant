@@ -4,26 +4,49 @@
 
 <br>
 
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
-![Vercel AI SDK](https://img.shields.io/badge/Vercel%20AI%20SDK-v7-000000?logo=vercel&logoColor=white)
-![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres-3FCF8E?logo=supabase&logoColor=white)
-![Model](https://img.shields.io/badge/model-from%20env-111111)
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vercel AI SDK](https://img.shields.io/badge/Vercel%20AI%20SDK-v7-000000?style=flat-square&logo=vercel&logoColor=white)
+![OpenAI](https://img.shields.io/badge/model-gpt--4.1--mini-111111?style=flat-square&logo=openai&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-1C1C1C?style=flat-square&logo=supabase&logoColor=3ECF8E)
+![Zod](https://img.shields.io/badge/validated-zod-274D82?style=flat-square&logo=zod&logoColor=white)
+![Embed](https://img.shields.io/badge/embed-one%20script%20tag-111111?style=flat-square)
 
 **A booking assistant for first-time skydivers, built into a copy of the greedyadventures.com homepage.**
 It answers only from what the site says, shows packages, photos and videos as cards, and fills a booking card.
 Nothing is saved until the user presses Confirm. When it doesn't know, it says so and offers a call back from a person.
 
-[Screenshots](#-screenshots) · [What it does](#-what-it-does) · [How it works](#%EF%B8%8F-how-it-works) · [Quick start](#-quick-start) · [Chat SDK](#-chat-sdk-and-why) · [Model](#-model-and-why) · [What's missing](#-whats-missing) · [AI log](#-ai-log) · [Creator](#-creator)
+[Demo](#demo) · [Screenshots](#screenshots) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Add it to a website](#add-it-to-a-website) · [Chat SDK](#chat-sdk-and-why) · [Model](#model-and-why) · [What's missing](#whats-missing) · [AI log](#ai-log) · [Creator](#creator)
 
-**Live demo:** _link added after the Vercel deploy_
+**Live demo:** _the link goes here once the Vercel deploy is done_
 
 </div>
 
 ---
 
-## 📸 Screenshots
+<div align="center">
+<img src="docs/readme/at-a-glance.svg" alt="At a glance: 12 packages priced as on each package page, 4 first-timer tandem jumps, 11 of 11 grounding questions passed, 0 rows saved before Confirm, 1 script tag to add it to any website" width="92%">
+</div>
+
+---
+
+## Demo
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/readme/clip-first.gif" alt="A first-timer asks where to go and gets tandem cards with prices" width="100%"><br><sub><b>First jump</b><br>tandem options first, real prices</sub></td>
+<td align="center" width="33%"><img src="docs/readme/clip-book.gif" alt="Booking card: date, people, name and WhatsApp, then Confirm and a reference number" width="100%"><br><sub><b>Book</b><br>saved only after Confirm</sub></td>
+<td align="center" width="33%"><img src="docs/readme/clip-handoff.gif" alt="Asked the age limit, the assistant says it is not stated and shows a call-back card" width="100%"><br><sub><b>Not on the site</b><br>says so, offers a person</sub></td>
+</tr>
+</table>
+
+<sub>Recorded from the running app with the live model (gpt-4.1-mini). Nothing is staged.</sub>
+
+---
+
+## Screenshots
 
 <table>
 <tr>
@@ -42,7 +65,7 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 
 ---
 
-## ✨ What it does
+## What it does
 
 - **Homepage copy** in the site's theme: hero, destinations, why Greedy Adventures, first jumps, courses, footer. White background, near-black text, League Gothic headings, pill buttons, white cards with a thin grey border.
 - **First-timers get tandem first.** Pattaya, Dubai, Mount Abu and Pokhara tandems are offered before the AFF course and the A License course.
@@ -51,10 +74,11 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 - **Booking card** with a date picker (today onwards), a people stepper, name and WhatsApp number. The model can only show the card. The row is written by `POST /api/bookings` when the user presses **Confirm**.
 - **Grounded answers.** Every fact comes from [`src/data/site-data.json`](src/data/site-data.json). Questions the site doesn't answer (age for most jumps, time slots, a phone number, refunds beyond the stated policy) get "I'm not sure" and a **call-back card**.
 - **Replies in the user's language**, in 1-3 short sentences.
+- **Embeddable** on any website with one script tag, limited to the sites you allow.
 
 ---
 
-## ⚙️ How it works
+## How it works
 
 ```mermaid
 flowchart LR
@@ -83,12 +107,15 @@ flowchart LR
 
 ```
 src/
-  app/                 page, layout, api/chat, api/bookings, api/callbacks
+  app/                 page, layout, embed, api/chat, api/bookings, api/callbacks
   data/                site-data.json (only source of facts), SOURCES.md
   lib/                 data loader, model setup, prompt, tools, bookings repo + schema
   components/site/     homepage sections
   components/chat/     provider, widget, messages, composer
   components/cards/    PackageCard, MediaCard, BookingCard, HandoffCard
+public/embed.js        script tag loader for other sites
+examples/              embed test page
+docs/                  INTEGRATION.md, README images
 supabase/migrations/   bookings and callback_requests tables
 ai-log/                prompts, AI system, notes, test runs
 .claude/               CLAUDE.md rules, skills, planner/builder/tester agents
@@ -98,7 +125,7 @@ ai-log/                prompts, AI system, notes, test runs
 
 ---
 
-## 🚀 Quick start
+## Quick start
 
 Needs Node 20.9 or newer.
 
@@ -122,6 +149,7 @@ Without Supabase settings, `npm run dev` saves bookings to a JSON file in the OS
 | `SUPABASE_URL` | for Postgres | `https://<project>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | for Postgres | the `sb_secret_...` key, server only. The publishable key is blocked by row level security. |
 | `BOOKINGS_FILE` | no | path of the local JSON store |
+| `EMBED_ALLOWED_ORIGINS` | for the embed | sites allowed to show the chat in an iframe, space-separated |
 
 Keys live only in `.env.local` and in Vercel's environment variables. `.env*` files are git-ignored except `.env.example`.
 
@@ -131,7 +159,7 @@ Run the two files in [`supabase/migrations`](supabase/migrations) in the Supabas
 
 ### Deploy on Vercel
 
-Import the repo in Vercel, add the variables above, deploy. No other settings are needed.
+Import the repo in Vercel, add the variables above, deploy. No other settings are needed. The full production setup, including a custom subdomain, is in [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
 ### Scripts
 
@@ -144,7 +172,27 @@ Import the repo in Vercel, add the variables above, deploy. No other settings ar
 
 ---
 
-## 💬 Chat SDK and why
+## Add it to a website
+
+The chat can run on any site, including greedyadventures.com, with one tag. The chat, its API and its keys stay on this deployment; the host page only gets a button and an iframe.
+
+```html
+<script src="https://chat.greedyadventures.com/embed.js" defer></script>
+```
+
+<div align="center">
+<img src="docs/readme/embed.jpg" alt="A plain test page on another origin with the Ask us chat open, loaded by one script tag" width="90%">
+<br>
+<sub>A plain page on a different origin (<a href="examples/embed-test.html">examples/embed-test.html</a>) with the chat added by the tag above.</sub>
+</div>
+
+- `/embed` may only be framed by the sites in `EMBED_ALLOWED_ORIGINS`. Every other page refuses framing.
+- `data-label` and `data-position` change the button; `GreedyChat.open()` opens it from the page's own buttons.
+- Step-by-step setup for the Greedy Adventures team (Supabase, model key, Vercel, a `chat.` subdomain, where to paste the tag in WordPress, Webflow, Shopify, Wix or Next.js, and a go-live checklist): **[docs/INTEGRATION.md](docs/INTEGRATION.md)**.
+
+---
+
+## Chat SDK and why
 
 **Vercel AI SDK** (`ai` v7 + `@ai-sdk/react`), open source, Apache 2.0.
 
@@ -159,7 +207,7 @@ The design brief bans a default chat look, so a headless hook was the better sta
 
 ---
 
-## 🧠 Model and why
+## Model and why
 
 **Default: OpenAI `gpt-4.1-mini`.** The provider and model are read from `AI_PROVIDER` and `AI_MODEL`, so nothing is hardcoded.
 
@@ -175,7 +223,7 @@ I chose the cheap model on purpose and changed the prompt until it passed the sa
 
 ---
 
-## 🧩 What's missing
+## What's missing
 
 Honest list of what this does not do yet:
 
@@ -194,7 +242,7 @@ Honest list of what this does not do yet:
 
 ---
 
-## 📒 AI log
+## AI log
 
 This project was built with Claude Code. Everything that steered it is in [`ai-log/`](ai-log):
 
@@ -209,7 +257,7 @@ Part 4 of the brief arrived after Part 5, so the prompt files are numbered in th
 
 ---
 
-## 🙏 Credits
+## Credits
 
 - Content, photos and videos: [greedyadventures.com](https://greedyadventures.com). This repo is a take-home exercise, not an official Greedy Adventures site.
 - Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
@@ -217,7 +265,7 @@ Part 4 of the brief arrived after Part 5, so the prompt files are numbered in th
 
 ---
 
-## 👤 Creator
+## Creator
 
 <table>
 <tr>

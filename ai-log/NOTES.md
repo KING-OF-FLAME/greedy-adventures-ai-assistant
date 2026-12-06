@@ -73,3 +73,4 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
   - Allowed origin (localhost:4000): the chat loads, package cards render, and close hides the frame.
   - Origin not on the list (localhost:4001): the browser refuses the frame.
   - Guide: docs/INTEGRATION.md.
+- README pass 2 (prompt 012): emoji headings removed, flat-square badges, an "at a glance" SVG and three GIF clips cut from a real screen recording (docs/readme/clip-*.gif). Also added an "Add it to a website" section linking docs/INTEGRATION.md. Before every commit the tree is grepped for OpenAI, Supabase, JWT, Google, Groq and Vercel key patterns.
