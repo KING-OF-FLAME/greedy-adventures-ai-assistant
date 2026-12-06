@@ -65,7 +65,7 @@ Options A and B use the same deployment and settings. The rest of this guide fol
 ### 3.1 Create the database (once)
 
 1. Create a Supabase project (the free plan is enough to start).
-2. In **SQL Editor**, run [`supabase/migrations/0001_bookings.sql`](../supabase/migrations/0001_bookings.sql), then [`0002_callback_requests.sql`](../supabase/migrations/0002_callback_requests.sql).
+2. In **SQL Editor**, run [`supabase/migrations/0001_bookings.sql`](../supabase/migrations/0001_bookings.sql), then [`0002_callback_requests.sql`](../supabase/migrations/0002_callback_requests.sql), then [`0003_settings.sql`](../supabase/migrations/0003_settings.sql).
 3. In **Project Settings > API Keys**, copy the project URL and the **secret** key (`sb_secret_...`). Do not use the publishable key: row level security blocks it from inserting, by design.
 
 ### 3.2 Get a model key
@@ -119,11 +119,34 @@ The page can also open or close the chat from its own buttons:
 
 Open `https://chat.greedyadventures.com/admin` and sign in with `ADMIN_PASSWORD`. Booking requests and call backs are listed newest first, with WhatsApp and phone links and a CSV download for each table. Nobody on the team needs a Supabase login.
 
-### 3.7 Check it
+### 3.7 Turn on lead emails (optional)
+
+The team can get an email for every new booking request and call back, so nobody has to keep checking `/admin`.
+
+1. Pick a mail account to send from. A Gmail account works:
+   1. In the Google account, turn on **2-Step Verification**.
+   2. Open [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), create an app password named "Greedy chat" and copy the 16 letters.
+2. In Vercel, add these environment variables and redeploy:
+
+   | Name | Gmail value |
+   |---|---|
+   | `SMTP_HOST` | `smtp.gmail.com` |
+   | `SMTP_PORT` | `465` |
+   | `SMTP_USER` | the Gmail address |
+   | `SMTP_PASS` | the 16-letter app password |
+   | `MAIL_FROM` | `Greedy Adventures <the Gmail address>` |
+
+   Any other SMTP mailbox (Google Workspace, Zoho, Brevo, the domain host's mail) works with its own host, port, user and password.
+3. Open `/admin`, scroll to **Notifications**, enter the address that should receive leads and press **Save**. It can be a different address from the sender, for example a shared team inbox.
+4. Press **Send test email** and check that inbox, including spam.
+
+Booking emails have the subject `New booking lead: <jump>` and list the reference, jump, date, people, total, name and WhatsApp number. Call-back emails have the subject `New call-back request` with the phone number and topic. Both link to `/admin`. If the mail settings are missing or wrong, requests are still saved; only the email is skipped, and the Vercel logs say so.
+
+### 3.8 Check it
 
 1. Open the live site. The "Ask us" button appears bottom right.
 2. Ask "It's my first jump. Where should I go?". Tandem cards should appear.
-3. Book a package with a test name, press **Confirm**, then refresh `/admin`: the request should be at the top. Delete the test row in Supabase afterwards.
+3. Book a package with a test name, press **Confirm**, then refresh `/admin`: the request should be at the top. If lead emails are on, the email should arrive within a minute. Delete the test row in Supabase afterwards.
 4. On a phone, the chat should open full screen and close with the X.
 
 If the button appears but the panel is blank, the site's origin is missing from `EMBED_ALLOWED_ORIGINS` (the browser console says "violates the following Content Security Policy directive: frame-ancestors"). Add it and redeploy.
@@ -160,6 +183,12 @@ Set these in Vercel under **Project > Settings > Environment Variables**, for th
 | `SUPABASE_SECRET_KEY` | yes | `sb_secret_...` | Server only. Never the publishable key. |
 | `EMBED_ALLOWED_ORIGINS` | for the embed | `https://greedyadventures.com https://www.greedyadventures.com` | Space-separated. Read at build time. |
 | `ADMIN_PASSWORD` | for `/admin` | a long random phrase | 8+ characters. Empty keeps the admin page closed. |
+| `SMTP_HOST` | for lead emails | `smtp.gmail.com` | Mail server |
+| `SMTP_PORT` | for lead emails | `465` | 465 (TLS) or 587 (STARTTLS). Default 587. |
+| `SMTP_USER` | for lead emails | `leads@example.com` | Mail account login |
+| `SMTP_PASS` | for lead emails | | Server only. For Gmail, an app password, not the account password. |
+| `MAIL_FROM` | no | `Greedy Adventures <leads@example.com>` | Sender name and address. Defaults to `SMTP_USER`. |
+| `SITE_URL` | no | `https://chat.greedyadventures.com` | Used for the `/admin` link in emails. Defaults to the Vercel production URL. |
 
 None of these values are sent to the browser. Keys stay in Vercel and are never committed to the repository.
 
@@ -169,8 +198,9 @@ None of these values are sent to the browser. Keys stay in Vercel and are never 
 
 - **Framing.** `/embed` sends `Content-Security-Policy: frame-ancestors 'self' <EMBED_ALLOWED_ORIGINS>`, so only the listed sites can show the chat in a frame. Every other page sends `frame-ancestors 'self'`.
 - **Keys.** The model key and the Supabase secret key exist only as server environment variables on the chat deployment.
-- **Database.** Both tables have row level security on and no policies. Only the server, with the secret key, can insert, and nothing can read the tables from a browser.
+- **Database.** Every table (bookings, call backs, settings) has row level security on and no policies. Only the server, with the secret key, can write, and nothing can read the tables from a browser.
 - **Admin.** `/admin` is closed until `ADMIN_PASSWORD` is set. The password is compared on the server in constant time; the browser keeps only an HMAC of it in an httpOnly, SameSite=Strict cookie for 8 hours. Changing the password signs everyone out. CSV cells are escaped so a spreadsheet cannot run them as formulas.
+- **Lead emails.** The SMTP password lives only in Vercel. Emails carry the lead's key details and a link to `/admin`; the page itself still needs the password. The notification address can only be changed by a signed-in admin.
 - **Saving.** The model can only show a booking card. A row is written only when the customer presses Confirm, and every field is validated on the server.
 - **Messages from the frame.** The embed script only reacts to messages from the chat's own origin.
 - **Rate limit (to add).** `/api/chat` has no rate limit yet. Before heavy traffic, add one, for example with the Vercel Firewall rate-limiting rules on `/api/chat`, and keep the OpenAI project budget limit.
@@ -198,7 +228,7 @@ Topics the site does not answer (for example time slots or a phone number) are l
 - [ ] Subdomain added and showing as valid in Vercel
 - [ ] Test booking and test call back saved, then deleted
 - [ ] `ADMIN_PASSWORD` set and shared only with the team
-- [ ] Someone on the team checks `/admin` daily, or a notification is added (not built yet)
+- [ ] Lead emails set up and a test email received, or someone on the team checks `/admin` daily
 - [ ] Rate limit on `/api/chat`
 
 ---

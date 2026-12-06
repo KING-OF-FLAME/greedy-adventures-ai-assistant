@@ -97,3 +97,15 @@ Each original line is copied exactly from the file in [`prompts/`](prompts), fol
 > 13:04 हाँ हाँ, उसको बोल दो कि ये बनाने के लिए कौन करे वो सब चीज़। बोल दो ऐड कर दे प्लीज़।
 
 **Translation:** Yes, tell it to build this; who else would do all that? Tell it to add it, please. (Answering the planning chat's offer of a password-protected admin page.)
+
+---
+
+## 015-lead-email-notifications.md
+
+> 13:11 चीज़ और ओवरसेल पे ये बन सकता है क्या, वनीला टाइप का कुछ, मतलब ओवरसेल पे ये बन सकता है कि मान लो फॉर एग्जांपल नोटिफाई कैसे होगा, नोटिफिकेशन कैसे आएगा, एडमिन में तो लीड्स मिल गया, नोटिफिकेशन कैसे आएगा इसने ये किया है, तो वो आने के लिए भी मेल आने के लिए डाल सकते हैं खुद का एक मेल सिस्टम वनीला, वो भी ऐड कर दो उसमें एडमिन पैनल में। उधर क्या है कि एडमिन कोई एक ईमेल डालेगा, वहाँ पे जो भी कस्टमर रिक्वेस्ट करेंगे उनका लीड्स वहाँ पे भी जाएगा, लीड्स आ गया है ये आ जाएगा, डिटेल्स एडमिन पैनल पे मिलेगी, और अगर किसी ने रिक्वेस्ट डाला है फ़ोन का तो वो डिटेल भी उधर सेव होगा एडमिन पैनल पे, नोटिफिकेशन वहाँ पे जाएगी मेल पे।
+
+**Translation:** One more thing: can this be built on Vercel [ओवरसेल], something vanilla? I mean, for example, how will notifications work, how will a notification arrive? The leads show up in the admin, fine, it has done that. So for a notification to arrive, we can add our own vanilla mail system so that an email comes in. Add that to the admin panel too. The idea is that the admin enters one email address, and whatever customers request, their lead goes there as well: a message saying a lead has come in. The details are in the admin panel. And if someone has asked for a phone call, that detail is also saved in the admin panel, and the notification goes to that email.
+
+> 13:15 ये करने का जरूरत है, मुझे इंपोर्ट करना होगा यहाँ से नहीं?
+
+**Translation:** Is this needed? I have to import it from here myself, don't I? (Sent with a screenshot of the Vercel import page.)

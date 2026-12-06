@@ -1,6 +1,8 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { callbackInput } from "@/lib/bookings/schema";
 import { saveCallback, StorageNotConfigured } from "@/lib/bookings/repo";
+import { callbackLead, sendLeadEmail } from "@/lib/notify/mail";
 
 // Saves a call-back request from the hand-off card, after the user presses the button.
 export async function POST(req: Request) {
@@ -21,6 +23,8 @@ export async function POST(req: Request) {
 
   try {
     const callback = await saveCallback(parsed.data);
+    // Email the team after the response is sent; a mail problem never fails the request.
+    after(() => sendLeadEmail(callbackLead(parsed.data)));
     return Response.json({ callback }, { status: 201 });
   } catch (err) {
     console.error("callback save failed", err);

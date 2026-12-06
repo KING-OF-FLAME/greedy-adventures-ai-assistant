@@ -153,13 +153,16 @@ Without Supabase settings, `npm run dev` saves bookings to a JSON file in the OS
 | Name | Needed | What it is |
 |---|---|---|
 | `AI_PROVIDER` | yes | `openai`, `groq` or `google` |
-| `AI_MODEL` | yes | model name for that provider, e.g. `gpt-4.1` |
+| `AI_MODEL` | yes | model name for that provider, e.g. `gpt-4.1-mini` |
 | `OPENAI_API_KEY` / `GROQ_API_KEY` / `GOOGLE_GENERATIVE_AI_API_KEY` | the one you use | provider key, server only |
 | `SUPABASE_URL` | for Postgres | `https://<project>.supabase.co` |
 | `SUPABASE_SECRET_KEY` | for Postgres | the `sb_secret_...` key, server only. The publishable key is blocked by row level security. |
 | `BOOKINGS_FILE` | no | path of the local JSON store |
 | `EMBED_ALLOWED_ORIGINS` | for the embed | sites allowed to show the chat in an iframe, space-separated |
 | `ADMIN_PASSWORD` | for `/admin` | password for the requests page, 8+ characters. Empty keeps it closed. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | for lead emails | any SMTP server. Port 465 uses TLS from the start, 587 uses STARTTLS. |
+| `MAIL_FROM` | no | sender shown on lead emails, e.g. `Greedy Adventures <leads@example.com>`. Defaults to `SMTP_USER`. |
+| `SITE_URL` | no | public address used for the `/admin` link in emails. On Vercel the production URL is used. |
 
 Keys live only in `.env.local` and in Vercel's environment variables. `.env*` files are git-ignored except `.env.example`.
 
@@ -173,9 +176,22 @@ Open `/admin` and sign in with `ADMIN_PASSWORD` to see every booking request and
 
 The password is checked on the server and only an HMAC of it is kept, in an httpOnly cookie that lasts 8 hours. Rows are read on the server with the Supabase secret key.
 
+### Lead emails
+
+Each new booking request and call back can also be emailed to the team. At the bottom of `/admin`, under **Notifications**, enter the address that should receive them and press **Save**; **Send test email** checks the mail settings. The address is stored in a `settings` table in Supabase, server side only.
+
+| Lead | Subject | Body |
+|---|---|---|
+| Booking | `New booking lead: <jump>` | reference, jump and package, date, people, total, name, WhatsApp |
+| Call back | `New call-back request` | phone, what they asked about |
+
+Every email ends with a link to `/admin`, where the full list stays. Mail is sent with [nodemailer](https://nodemailer.com) over plain SMTP, so no paid mail service is needed. It is sent after the response, so the customer never waits for it. If the `SMTP_*` variables are not set, or the server refuses the mail, the request is still saved and the server log says the email was skipped.
+
+**Gmail as the mail server.** Turn on 2-Step Verification for the Google account, create an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), then set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER=<the Gmail address>`, `SMTP_PASS=<the 16-letter app password>`. Gmail sends up to about 500 emails a day this way. A domain mailbox (Zoho, Google Workspace, Brevo SMTP and others) works the same way with its own host and port.
+
 ### Database
 
-Run the two files in [`supabase/migrations`](supabase/migrations) in the Supabase SQL editor (or `supabase db push`). Both tables have row level security on and no policies, so only the server, with the secret key, can insert.
+Run the three files in [`supabase/migrations`](supabase/migrations), in order, in the Supabase SQL editor (or `supabase db push`). Every table has row level security on and no policies, so only the server, with the secret key, can insert.
 
 ### Deploy on Vercel
 
@@ -248,7 +264,7 @@ I chose the cheap model on purpose and changed the prompt until it passed the sa
 Honest list of what this does not do yet:
 
 - **No payment.** Confirm sends a booking request; the team confirms on WhatsApp. A payment gateway (Razorpay or Stripe) would come after a confirmed slot.
-- **No WhatsApp or email message is sent.** The request is stored; nobody is notified automatically.
+- **No WhatsApp message is sent.** The team gets an email for each new lead (when SMTP is set up), but the customer gets no message yet.
 - **Admin is read-only and has one shared password.** No per-person logins, no status changes (confirmed, cancelled) yet.
 - **No time slots.** The site doesn't publish them, so the card asks for a date only.
 - **The site disagrees with itself in places** (homepage card prices vs package pages, Pokhara altitude 10,000 vs 13,000 ft). The chat uses package-page values; the list is in [`src/data/SOURCES.md`](src/data/SOURCES.md).

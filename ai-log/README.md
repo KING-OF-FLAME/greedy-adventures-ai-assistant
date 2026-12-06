@@ -8,14 +8,14 @@ Everything that steered this build, in the order it happened. The brief asks for
 
   | Written | Meant |
   |---|---|
-  | व्हाट्सएप (WhatsApp), वर्चुअल (virtual), यूनिवर्सल (universal) | Vercel |
+  | व्हाट्सएप (WhatsApp), वर्चुअल (virtual), यूनिवर्सल (universal), ओवरसेल (oversell) | Vercel |
   | 11 ऐप (11 app) | ElevenLabs |
   | सुपर बेस, सुपरबेस (super base) | Supabase |
   | ओपन ईयर (open ear) | OpenAI |
   | मीन (mean) | main (the git branch) |
   | रेडमी (Redmi) | README |
 
-- **Two chats.** Yash planned in a separate Claude chat and used it to coordinate this build session. His own messages were relayed into this session verbatim, with the server attaching the original text, so files 010, 012 and 013 hold his words exactly as he typed them, not a summary. The planning chat's own note sits beside them where there was one.
+- **Two chats.** Yash planned in a separate Claude chat and used it to coordinate this build session. His own messages were relayed into this session verbatim, with the server attaching the original text, so files 010, 012, 013 and 015 hold his words exactly as he typed them, not a summary. The planning chat's own note sits beside them where there was one.
 - **Translations.** [`PROMPTS-TRANSLATED.md`](PROMPTS-TRANSLATED.md) repeats every Hindi or Hinglish line, unchanged, with a plain English translation under it. The translations sit in that companion file instead of in the prompt files themselves, so the originals stay byte-for-byte as they arrived (the brief requires them unedited). A check confirms every quoted line matches its source file exactly. Prompts written in English are not repeated there.
 - **Order.** Part 4 of the brief failed to send the first time and arrived after Part 5, so it is file 006. Files are numbered in the order they arrived.
 
@@ -37,6 +37,7 @@ Everything that steered this build, in the order it happened. The brief asks for
 | [`012-updates-relayed-from-planning-chat.md`](prompts/012-updates-relayed-from-planning-chat.md) | Do the setup without him where possible. Deploy on Vercel, merge to main when final. Demo video with an ElevenLabs voice. README with no emojis and strong graphics, plus a live link. Fix the Supabase key. Write integration steps for the live site. |
 | [`013-admin-page-and-video-length.md`](prompts/013-admin-page-and-video-length.md) | Demo video 1 to 1.5 minutes with captions and a real voice. Add a password-protected admin page. |
 | [`014-ai-log-readability.md`](prompts/014-ai-log-readability.md) | Make this folder readable: this README, the index and English translations, with the originals left untouched. |
+| [`015-lead-email-notifications.md`](prompts/015-lead-email-notifications.md) | Email the team for every new lead. The receiving address is set in `/admin`, and mail goes over plain SMTP with nodemailer. Yash imports the repo on Vercel himself. |
 
 ## The rest of this folder
 

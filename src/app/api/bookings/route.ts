@@ -1,6 +1,8 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { bookingInput } from "@/lib/bookings/schema";
 import { saveBooking, StorageNotConfigured } from "@/lib/bookings/repo";
+import { bookingLead, sendLeadEmail } from "@/lib/notify/mail";
 
 // The only place a booking is written. The chat model cannot reach it: it can
 // only show the booking card, and the card calls this after the user presses
@@ -23,6 +25,8 @@ export async function POST(req: Request) {
 
   try {
     const booking = await saveBooking(parsed.data);
+    // Email the team after the response is sent; a mail problem never fails the booking.
+    after(() => sendLeadEmail(bookingLead(booking)));
     return Response.json({ booking }, { status: 201 });
   } catch (err) {
     console.error("booking save failed", err);

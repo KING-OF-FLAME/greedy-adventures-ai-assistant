@@ -9,7 +9,7 @@ import type { Booking, BookingInput, CallbackInput } from "./schema";
 // works on Vercel's serverless functions. Without Supabase settings, local
 // development falls back to a JSON file so the flow can be tried offline.
 
-type Table = "bookings" | "callback_requests";
+type Table = "bookings" | "callback_requests" | "settings";
 
 type BookingRow = {
   id: string;
@@ -123,4 +123,56 @@ export async function listRows<T extends { created_at: string }>(table: Table, l
   }
   const rows = ((await readAll())[table] ?? []) as T[];
   return rows.sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, limit);
+}
+
+// Settings edited from /admin (one row per key).
+export type SettingKey = "notify_email";
+
+export async function getSetting(key: SettingKey): Promise<string | null> {
+  const sb = supabase();
+  if (sb) {
+    const res = await fetch(`${sb.url}/rest/v1/settings?select=value&key=eq.${key}`, {
+      headers: { apikey: sb.key },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Supabase read from settings failed: ${res.status} ${await res.text()}`);
+    const rows = (await res.json()) as { value: string }[];
+    return rows[0]?.value ?? null;
+  }
+  const rows = ((await readAll()).settings ?? []) as { key: string; value: string }[];
+  return rows.find((r) => r.key === key)?.value ?? null;
+}
+
+/** Saves a setting; an empty value removes it. */
+export async function setSetting(key: SettingKey, value: string | null): Promise<void> {
+  const sb = supabase();
+  if (sb) {
+    const res = value
+      ? await fetch(`${sb.url}/rest/v1/settings?on_conflict=key`, {
+          method: "POST",
+          headers: {
+            apikey: sb.key,
+            "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=minimal",
+          },
+          body: JSON.stringify({ key, value, updated_at: new Date().toISOString() }),
+          cache: "no-store",
+        })
+      : await fetch(`${sb.url}/rest/v1/settings?key=eq.${key}`, {
+          method: "DELETE",
+          headers: { apikey: sb.key },
+          cache: "no-store",
+        });
+    if (!res.ok) throw new Error(`Supabase write to settings failed: ${res.status} ${await res.text()}`);
+    return;
+  }
+  if (process.env.NODE_ENV === "production" && !process.env.BOOKINGS_FILE) {
+    throw new StorageNotConfigured("Set SUPABASE_URL and SUPABASE_SECRET_KEY to save settings.");
+  }
+  const all = await readAll();
+  const rows = ((all.settings ?? []) as { key: string; value: string }[]).filter((r) => r.key !== key);
+  if (value) rows.push({ key, value });
+  all.settings = rows;
+  await mkdir(/* turbopackIgnore: true */ path.dirname(file()), { recursive: true });
+  await writeFile(/* turbopackIgnore: true */ file(), JSON.stringify(all, null, 2));
 }

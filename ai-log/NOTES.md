@@ -78,3 +78,15 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
   - Bug found: with cacheComponents on, the "admin off" state was prerendered at build time, so the page now awaits `connection()` first.
   - Tested end to end: signed-out CSV gets a 401; a wrong password shows an error; after sign-in the booking count was 0. A booking confirmed in the chat (GA-4C51EE97) then showed after Refresh, the CSV held the row, and sign-out returned to the login form. Test rows deleted.
 - Demo video (prompts 012-013). The recording is 63 s, inside the 1-1.5 minute limit Yash set. The voiceover is one ElevenLabs take ("David", eleven_v4, 43 s, 754 credits). It is cut at its word timings into six parts, each placed where its step happens on screen. Captions are built from the same word timings and burned in, with an SRT alongside. After Yash approved the download, scripts/demo/make-video.sh rendered docs/demo/demo.mp4 (64 s). A silence check confirmed each voice part starts where planned (1.1, 11.0, 24.0, 34.0, 44.6 and 52.6 s). The first render failed with ENOSPC from an endless apad, fixed by padding to the video length.
+- Lead emails (prompt 015). The team can now get an email for each new lead:
+  - The admin sets one receiving address under Notifications in `/admin`. It is stored in a new `settings` table (migration 0003, RLS on, no policies, the key limited to `notify_email`).
+  - `/api/bookings` and `/api/callbacks` save as before, then send the email with `after()`, so the customer never waits for the mail server and a mail failure can't fail the save.
+  - Mail goes through nodemailer over plain SMTP, set from `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` and `MAIL_FROM`. nodemailer is the one new dependency: Node has no SMTP client built in. Port 465 uses TLS; any other port uses STARTTLS.
+  - Without SMTP settings the email is skipped and logged. "Send test email" in `/admin` checks the settings.
+  - The secure credential form can't carry an SMTP password: it only adds HTTPS headers. The SMTP values go straight into Vercel's environment variables.
+  - Tested against a local SMTP catcher and the real Supabase project:
+    - Saved the address in `/admin`; the test email arrived.
+    - One booking gave 1 row and 1 email ("New booking lead: Sea View Tandem Skydive – Pattaya", with reference, date, people, total ฿19,000, name, WhatsApp and the `/admin` link).
+    - One call back gave 1 row and 1 email ("New call-back request").
+    - With SMTP unset, a call back still saved (201), no email was sent, and the log read "lead email skipped (SMTP not configured)".
+    - Test rows and the settings row deleted afterwards.
