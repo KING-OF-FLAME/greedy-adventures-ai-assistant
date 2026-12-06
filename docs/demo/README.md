@@ -4,7 +4,7 @@
 
 | File | What it is |
 |---|---|
-| `demo.mp4` | The video, 1280x800, H.264 and AAC |
+| `demo.mp4` | The video, 1280x800, H.264 (yuv420p) and AAC 48 kHz stereo, loudness normalized to about -16 LUFS, faststart for phones and GitHub |
 | `captions.srt` | Captions as a sidecar file, timed to the video |
 | `captions.ass` | The same captions, styled for burning in |
 | `poster.jpg` | The still used in the main README |

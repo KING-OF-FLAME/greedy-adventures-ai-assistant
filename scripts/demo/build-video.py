@@ -138,9 +138,9 @@ for i, (a0, a1, at) in enumerate(audio):
     fc += f"[1:a]atrim={a0:.3f}:{a1 + 0.08:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,afade=t=out:st={a1 - a0:.3f}:d=0.06,adelay={d}|{d}[a{i}];"
 d = int(tech_at * 1000)
 fc += f"[2:a]atrim=0:{TECH[-1][2] + 0.1:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,adelay={d}|{d}[at];"
-fc += "".join(f"[a{i}]" for i in range(len(audio))) + f"[at]amix=inputs={len(audio) + 1}:normalize=0,apad=whole_dur={DUR:.3f}[aout]"
+fc += "".join(f"[a{i}]" for i in range(len(audio))) + f"[at]amix=inputs={len(audio) + 1}:normalize=0,apad=whole_dur={DUR:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[aout]"
 slide_in = [x for name, _, _ in slides for x in ("-loop", "1", "-i", f"{SLIDES}/{name}.png")]
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{REC}/raw.webm", "-i", VO, "-i", TECH_VO, *slide_in, "-filter_complex", fc,
                 "-map", "[vout]", "-map", "[aout]", "-t", f"{DUR:.3f}", "-c:v", "libx264", "-preset", "slow", "-crf", "22",
-                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", OUT], check=True)
+                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", OUT], check=True)
 print(f"wrote {OUT} ({DUR:.1f} s), {CAP}.ass, {CAP}.srt")
