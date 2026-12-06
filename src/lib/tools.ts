@@ -26,7 +26,7 @@ export const tools = {
     description:
       "List experiences with their starting price, shown as cards. Use it when the user has not picked an experience yet " +
       "or wants to compare places. Use firstTimerOnly for someone who has never jumped (tandem jumps only). " +
-      "If the user asks for packages or prices in one place, use getExperience instead.",
+      "If the user asks for packages or prices in one place or for one experience, use getExperience with showPackages true instead.",
     inputSchema: z.object({
       firstTimerOnly: z.boolean().optional().describe("Only tandem jumps a first-timer can book"),
       destination: z
@@ -113,7 +113,8 @@ export const tools = {
   }),
 
   showMedia: tool({
-    description: "Photos and videos of one experience from its page on greedyadventures.com. Shows them in the chat.",
+    description: "Photos and videos of one experience from its page on greedyadventures.com. Shows them in the chat. " +
+      "Only when the user asks for photos or videos or what it looks like.",
     inputSchema: z.object({ id: experienceId }),
     execute: async ({ id }) => {
       const e = getExperience(id);
@@ -167,7 +168,7 @@ export const tools = {
       `The site does not answer these for the places in brackets (other places may; check getExperience first): ${unknownTopics}. ` +
       `Only these are offered: ${data.offered_activities.join("; ")}.`,
     inputSchema: z.object({
-      topic: z.string().min(1).max(300).describe("What the user wanted to know, in a few words"),
+      topic: z.string().min(1).max(300).describe("What the user asked that the site does not answer, in a few words. Only topics the user asked about."),
     }),
     execute: async ({ topic }) => ({
       shown: true as const,

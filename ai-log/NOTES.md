@@ -62,3 +62,9 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
   - Browser checks after these changes: booking flow still 0 rows before Confirm and 1 after; hand-off card shown for the age question, empty submit refused, 1 call-back row after "Call me".
 
 - Phase 9 (README, ahead of the deploy): README rewritten in the style of the creator's other repo. It has a hero screenshot, a phone screenshot table and a mermaid flow. It also covers quick start, an env table, the SDK comparison, the model choice with the mini vs 4.1 evidence, cost and free options, an honest "what's missing" and the ai-log map. Screenshots were taken with Playwright at 2x from the running app and are in docs/readme/. The live link waits for the Vercel import, which needs the owner's account.
+
+- Cheap model (prompt 011): Yash asked to use only a cheap model. `gpt-4.1-mini` is the default again. On the first run it got every fact right but was noisy:
+  - "show packages" gave the destination card;
+  - it offered call backs and photos nobody asked for;
+  - it said "I have arranged a call".
+  Four prompt lines and three tool-description changes fixed these. The rerun got 11/11 right (ai-log/tests/grounding-run-mini.md). The gpt-4.1 run stays in ai-log/tests/grounding-run.md for comparison.

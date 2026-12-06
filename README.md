@@ -161,14 +161,15 @@ The design brief bans a default chat look, so a headless hook was the better sta
 
 ## 🧠 Model and why
 
-**Default: OpenAI `gpt-4.1`.** The provider and model are read from `AI_PROVIDER` and `AI_MODEL`, so nothing is hardcoded.
+**Default: OpenAI `gpt-4.1-mini`.** The provider and model are read from `AI_PROVIDER` and `AI_MODEL`, so nothing is hardcoded.
 
-I ran the same grounding questions on `gpt-4.1-mini` and `gpt-4.1`:
+I chose the cheap model on purpose and changed the prompt until it passed the same checks as the bigger one:
 
-- `gpt-4.1-mini` got 2 of 8 wrong. For example, asked a general age question, it gave Mount Abu's 12+ as if it applied everywhere and offered a call back in words without the card.
-- `gpt-4.1` got all 8 right, and later all 11 of the final suite, including prices in the right currency, "not stated" for age, and the call-back card. Full run: [`ai-log/tests/grounding-run.md`](ai-log/tests/grounding-run.md).
+- At first, `gpt-4.1` got 8 of 8 grounding questions right and `gpt-4.1-mini` got 2 wrong, so `gpt-4.1` was the default for a while ([run](ai-log/tests/grounding-run.md)).
+- The prompt was then tightened for the smaller model: answer only what was asked, show package cards for "show packages", photos only when asked, and never claim a call is arranged.
+- After that, `gpt-4.1-mini` got all 11 right: prices in the site's currency, "not stated" for age, a call-back card for unknowns and for bungee jumping, the booking card, and Hindi in, Hindi out ([run](ai-log/tests/grounding-run-mini.md)).
 
-**Cost.** A chat turn is a few thousand input tokens (instructions plus tool results), so a review session of a few dozen messages costs cents. For a public demo, put the key in a separate OpenAI project with a monthly budget limit and revoke it after review.
+**Cost.** `gpt-4.1-mini` costs about a fifth of `gpt-4.1` per token. A chat turn is a few thousand input tokens (instructions plus tool results), so a review session of a few dozen messages costs well under a cent per message. For a public demo, keep the key in a separate OpenAI project with a monthly budget limit and revoke it after review. To switch to the bigger model, set `AI_MODEL=gpt-4.1`; nothing else changes.
 
 **Free option.** Set `AI_PROVIDER=groq` (e.g. `llama-3.3-70b-versatile`) or `AI_PROVIDER=google` (e.g. `gemini-2.5-flash`) with that provider's free key. The code paths exist, but I have not run the grounding suite on them, and free tiers have per-minute request limits, so expect slower or refused replies under load.
 
@@ -186,6 +187,7 @@ Honest list of what this does not do yet:
 - **Data is a snapshot** taken from the site on 6 Dec 2026, not a live sync.
 - **Extra call-back card sometimes.** If the model adds "a person can call you" after a full answer, the UI shows the call-back card too. Harmless, slightly noisy.
 - **Groq and Gemini not tested** against the grounding questions.
+- **The small model is less polished.** `gpt-4.1-mini` sometimes writes a slightly longer reply or makes a typo in Hindi. The facts stayed right in every test run.
 - **Left out of the homepage:** the memories gallery and the blog section.
 - **No rate limit** on `/api/chat`. A public link should get one before real traffic.
 - **No automated tests in CI.** Checks were run by hand and with Playwright scripts; results are in `ai-log/`.
@@ -201,7 +203,7 @@ This project was built with Claude Code. Everything that steered it is in [`ai-l
 | [`ai-log/prompts/`](ai-log/prompts) | every prompt, in order, unedited |
 | [`ai-log/system/`](ai-log/system) | `CLAUDE.md`, the three skills, the planner/builder/tester agents |
 | [`ai-log/NOTES.md`](ai-log/NOTES.md) | how it started, the phase plan, decisions and what changed |
-| [`ai-log/tests/`](ai-log/tests) | the grounding test run |
+| [`ai-log/tests/`](ai-log/tests) | grounding test runs for `gpt-4.1` and `gpt-4.1-mini` |
 
 Part 4 of the brief arrived after Part 5, so the prompt files are numbered in the order they arrived.
 
