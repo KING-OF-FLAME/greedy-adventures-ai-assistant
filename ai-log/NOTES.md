@@ -68,3 +68,4 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
   - it offered call backs and photos nobody asked for;
   - it said "I have arranged a call".
   Four prompt lines and three tool-description changes fixed these. The rerun got 11/11 right (ai-log/tests/grounding-run-mini.md). The gpt-4.1 run stays in ai-log/tests/grounding-run.md for comparison.
+- Supabase check (gpt-4.1-mini, `npm start` with SUPABASE_URL and the secret key). Booking flow: 0 rows after the card is shown, 0 after an empty submit, 1 after Confirm (reference GA-8E69149F). Hand-off flow: 0 rows after an empty submit, 1 after "Call me". Test rows deleted afterwards so the table starts empty.
