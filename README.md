@@ -99,7 +99,8 @@ flowchart LR
   T --> M[showMedia]
   T --> P[proposeBooking<br/>shows card only]
   T --> C[offerCallback]
-  L & E & M --> D[(site-data.json)]
+  L & E & M --> D[(site-data.json<br/>+ admin edits)]
+  R -.-> FQ[(approved answers<br/>+ document excerpts)]
   R -->|streamed text + tool parts| W
   W --> K[Cards]
   K -->|Confirm pressed| B[POST /api/bookings<br/>zod check]
@@ -111,6 +112,45 @@ flowchart LR
 - `/api/bookings` and `/api/callbacks` check every field with zod (package belongs to the experience, date from today to one year ahead, 1-10 people, 8-15 digit phone) and return field errors the card shows inline.
 - Requirements the site doesn't state come back from `getExperience` as an explicit "Not stated on greedyadventures.com" string, so the model has nothing to guess from.
 
+### Knowledge layers
+
+Each answer is built from four sources, checked in this order. The first three are structured and always win; documents are the last stop before a person.
+
+| Order | Source | How it reaches the model |
+|---|---|---|
+| 1 | `site-data.json`, plus package edits from `/admin` (`catalog_packages`) | Tools (`listPackages`, `getExperience`, ...) |
+| 2 | Approved answers from `/admin` (`faqs`) | Added to the instructions on every request |
+| 3 | Uploaded documents (`documents`, `doc_chunks`) | Retrieved per question and added as excerpts |
+| 4 | A person | `offerCallback` card |
+
+### Document search (RAG)
+
+```mermaid
+flowchart LR
+  F[PDF / DOCX / TXT / MD<br/>upload in /admin] --> X[Extract text<br/>unpdf, mammoth]
+  X --> K[Chunks of ~900 chars<br/>150 overlap]
+  K --> V[OpenAI<br/>text-embedding-3-small]
+  V --> DB[(Supabase Postgres<br/>pgvector + tsvector)]
+  F --> ST[(Private Storage<br/>bucket)]
+  X --> DR[gpt-4.1-mini drafts<br/>Q&A for approval]
+  Q[User question] --> QE[Embed question]
+  QE --> H[match_doc_chunks<br/>vector + full text<br/>reciprocal rank fusion]
+  DB --> H
+  H -->|top 5, cosine >= 0.3| P[Excerpts in instructions]
+  P --> A[Answer]
+  A --> SRC[Source line<br/>under the answer]
+```
+
+- **Upload.** `/admin` > Documents takes up to 10 files at once (PDF, DOCX, TXT, MD, 4 MB each, sent one per request to stay under Vercel's body limit). The original goes to a private Supabase Storage bucket; the text is extracted, split into overlapping chunks, embedded and stored in `doc_chunks`. Uploading a file with the same name replaces the old one and its chunks.
+- **Hybrid search.** `match_doc_chunks` (in [`0006_documents_rag.sql`](supabase/migrations/0006_documents_rag.sql)) ranks chunks two ways, by pgvector cosine distance (HNSW index) and by Postgres full-text rank (GIN index on a generated `tsvector`), and merges the two lists with reciprocal rank fusion (`1/(50 + rank)` summed). Meaning-based search finds "where do I keep my phone" in a passage about lockers; full-text search catches exact names and numbers the embedding blurs.
+- **Retrieval, not a tool.** The search runs on every chat request (when documents exist), and the top 5 excerpts above a similarity floor go into the instructions with their document names. An earlier version offered search as a tool; the model rarely called it, so retrieval is now automatic.
+- **Citations.** When the reply is finished, the server compares it with the excerpts (embedding similarity plus specific words the question and tool results did not contain) and sends the matching document names as message metadata. The chat shows "Source: name" under that answer. A reply that hands off to a person cites nothing.
+- **Drafts for approval.** After upload, gpt-4.1-mini writes up to 6 question-and-answer drafts from the document. They wait in `/admin` until someone approves (they become approved answers) or dismisses them. Nothing is used before approval except the document search itself.
+- **Re-embedding.** Packages and approved answers are not embedded: they are small and passed in full on every request, so an edit applies on the next question. Documents are embedded once at upload; replacing or deleting a document replaces or removes its chunks.
+- **Embeddings need `OPENAI_API_KEY`** even when the chat runs on Groq or Gemini. Without it, uploads are refused with a clear message and the chat works without documents.
+
+Eval run: [`ai-log/tests/rag-run.md`](ai-log/tests/rag-run.md). Sample documents to try it with: [`docs/samples`](docs/samples).
+
 <details>
 <summary><b>Folder map</b></summary>
 
@@ -118,14 +158,15 @@ flowchart LR
 src/
   app/                 page, layout, embed, admin, api/chat, api/bookings, api/callbacks
   data/                site-data.json (only source of facts), SOURCES.md
-  lib/                 data loader, model setup, prompt, tools, bookings repo + schema, admin auth
+  lib/                 data loader, model setup, prompt, tools, bookings repo + schema, admin auth,
+                       knowledge/ (faqs, catalog overrides, documents + hybrid search)
   components/site/     homepage sections
   components/chat/     provider, widget, messages, composer
   components/cards/    PackageCard, MediaCard, BookingCard, HandoffCard
 public/embed.js        script tag loader for other sites
 examples/              embed test page
-docs/                  INTEGRATION.md, README images
-supabase/migrations/   bookings and callback_requests tables
+docs/                  INTEGRATION.md, README images, demo video, sample documents
+supabase/migrations/   bookings, callbacks, settings, feedback, faqs, packages, documents (pgvector)
 ai-log/                prompts, AI system, notes, test runs
 .claude/               CLAUDE.md rules, skills, planner/builder/tester agents
 ```
@@ -184,6 +225,7 @@ Under each chat answer the customer can press thumbs up or thumbs down; each pre
 
 - **Needs an answer** lists answers marked not helpful and the latest questions the assistant handed to a person. Write the right answer once and press **Save as approved answer**.
 - **Approved answers** lists those answers, with edit and delete, plus a form to add one directly. They are added to the model's instructions on every request and count as booking facts, so the same question is answered next time instead of handed off.
+- **Documents** takes PDF, DOCX, TXT and MD files; the assistant searches them when the other sources do not answer and shows the document name under the answer. Suggested answers drafted from each document can be approved or dismissed. See [Document search (RAG)](#document-search-rag).
 - **Packages** lists every package from the site snapshot. Change a name, price, currency, description or what is included, hide a package, add a new one, or undo your changes. The chat, the booking card, the booking check on Confirm and the lead emails all use the result. The snapshot file itself is never changed; changes are stored as overrides in `catalog_packages`.
 
 Changes apply from the next question (caches last at most 5 seconds). A recorded run is in [`ai-log/tests/learning-loop-run.md`](ai-log/tests/learning-loop-run.md).

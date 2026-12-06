@@ -185,4 +185,6 @@ export const tools = {
 };
 
 export type ChatTools = InferUITools<typeof tools>;
-export type ChatMessage = UIMessage<unknown, UIDataTypes, ChatTools>;
+/** Set on an answer that used uploaded documents: their names, shown as the source. */
+export type ChatMetadata = { sources?: string[] };
+export type ChatMessage = UIMessage<ChatMetadata, UIDataTypes, ChatTools>;

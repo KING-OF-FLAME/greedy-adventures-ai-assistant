@@ -37,6 +37,9 @@ export function Messages({ messages, onAsk, streaming = false }: Props) {
             {m.parts.map((part, j) => (
               <Part key={j} part={part} onAsk={onAsk} />
             ))}
+            {m.metadata?.sources && m.metadata.sources.length > 0 && (
+              <p className="text-[12.5px] text-muted">Source: {m.metadata.sources.join(", ")}</p>
+            )}
             {!(streaming && i === messages.length - 1) && needsHandoffCard(m) && (
               <HandoffCard topic={lastUserText(messages, i)} />
             )}

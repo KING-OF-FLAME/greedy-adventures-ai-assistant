@@ -16,12 +16,13 @@ function Status({ s }: { s: FormState }) {
 }
 
 /** Writes or edits an FAQ. With feedbackId it answers an item from "Needs an answer". */
-export function FaqForm(props: { id?: string; feedbackId?: string; question?: string; answer?: string; submit: string }) {
+export function FaqForm(props: { id?: string; feedbackId?: string; draft?: string; question?: string; answer?: string; submit: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveFaq, {});
   return (
     <form action={action} className="space-y-2.5">
       {props.id && <input type="hidden" name="id" value={props.id} />}
       {props.feedbackId && <input type="hidden" name="feedbackId" value={props.feedbackId} />}
+      {props.draft && <input type="hidden" name="draft" value={props.draft} />}
       <div>
         <label className={label}>
           Question

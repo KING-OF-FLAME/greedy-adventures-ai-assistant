@@ -176,7 +176,7 @@ Set these in Vercel under **Project > Settings > Environment Variables**, for th
 |---|---|---|---|
 | `AI_PROVIDER` | yes | `openai` | `openai`, `groq` or `google` |
 | `AI_MODEL` | yes | `gpt-4.1-mini` | Model name for that provider |
-| `OPENAI_API_KEY` | with `openai` | | Server only |
+| `OPENAI_API_KEY` | with `openai`, and for document search with any provider | | Server only. Documents are embedded with `text-embedding-3-small` |
 | `GROQ_API_KEY` | with `groq` | | Server only |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | with `google` | | Server only |
 | `SUPABASE_URL` | yes | `https://abcd.supabase.co` | Project URL |
@@ -211,12 +211,13 @@ None of these values are sent to the browser. Keys stay in Vercel and are never 
 
 ## 7. Keeping answers correct
 
-The assistant only knows what is in [`src/data/site-data.json`](../src/data/site-data.json), a snapshot of the site from 6 December 2026.
+The assistant's facts come from [`src/data/site-data.json`](../src/data/site-data.json), a snapshot of the site from 6 December 2026, plus whatever the team adds in `/admin`. No code change or redeploy is needed for these:
 
-When a price, package, requirement or policy changes on the site:
+- **Packages:** change a price, name or what is included, hide a package or add one. The chat, booking card and Confirm check use it from the next question.
+- **Approved answers:** answer the questions listed under **Needs an answer** (thumbs-down replies and handed-off questions), or add one directly.
+- **Documents:** upload PDF, DOCX, TXT or MD guides and policies. The chat searches them when the other sources do not answer and names the document under the reply. Approve or dismiss the answers it suggests from each file. Delete a document to stop it being used.
 
-1. Edit the matching entry in `site-data.json` (prices are per person, in the currency the package page shows).
-2. Commit to the main branch. Vercel redeploys on its own.
+For bigger changes, edit the matching entry in `site-data.json` (prices are per person, in the currency the package page shows) and commit to the main branch; Vercel redeploys on its own.
 
 Topics the site does not answer (for example time slots or a phone number) are listed under `unknown_on_site`. For these the chat says it is not sure and offers a call back. Once the site publishes an answer, add it to the data and remove the topic from that list.
 

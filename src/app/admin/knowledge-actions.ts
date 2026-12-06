@@ -6,6 +6,7 @@ import { isAdmin } from "@/lib/admin/auth";
 import { deleteRow, insert, listRows, updateRow } from "@/lib/bookings/repo";
 import { refreshCatalog, type CatalogRow } from "@/lib/knowledge/catalog";
 import { forgetFaqs } from "@/lib/knowledge/faqs";
+import { deleteDocument, forgetDocumentCount, removeDraft } from "@/lib/knowledge/documents";
 import { data } from "@/lib/data";
 
 export type FormState = { ok?: string; error?: string };
@@ -31,10 +32,12 @@ export async function saveFaq(_: FormState, form: FormData): Promise<FormState> 
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const id = String(form.get("id") ?? "");
   const feedbackId = String(form.get("feedbackId") ?? "");
+  const [draftDoc, draftIndex] = String(form.get("draft") ?? "").split(":");
   try {
     if (id) await updateRow("faqs", id, { ...parsed.data, updated_at: new Date().toISOString() });
     else await insert("faqs", parsed.data);
     if (feedbackId) await updateRow("feedback", feedbackId, { resolved: true });
+    if (draftDoc) await removeDraft(draftDoc, Number(draftIndex));
   } catch (e) {
     return fail(e, "faq save");
   }
@@ -137,4 +140,21 @@ async function upsertCatalog(row: Omit<CatalogRow, "id" | "created_at">) {
   const existing = rows.find((r) => r.experience_id === row.experience_id && r.package_id === row.package_id);
   if (existing) await updateRow("catalog_packages", existing.id, { ...row, updated_at: new Date().toISOString() });
   else await insert("catalog_packages", row);
+}
+
+/** Deletes an uploaded document, its chunks and the stored original. */
+export async function removeDocument(form: FormData) {
+  if (!(await isAdmin())) return;
+  const id = String(form.get("id") ?? "");
+  if (id) await deleteDocument(id).catch((e) => console.error("document delete failed", e));
+  forgetDocumentCount();
+  revalidatePath("/admin");
+}
+
+/** Drops one suggested answer from a document without saving it. */
+export async function dismissDraft(form: FormData) {
+  if (!(await isAdmin())) return;
+  const [doc, index] = String(form.get("draft") ?? "").split(":");
+  if (doc) await removeDraft(doc, Number(index)).catch((e) => console.error("draft dismiss failed", e));
+  revalidatePath("/admin");
 }

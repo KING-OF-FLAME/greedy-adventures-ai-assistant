@@ -9,7 +9,15 @@ import type { Booking, BookingInput, CallbackInput } from "./schema";
 // works on Vercel's serverless functions. Without Supabase settings, local
 // development falls back to a JSON file so the flow can be tried offline.
 
-export type Table = "bookings" | "callback_requests" | "settings" | "feedback" | "faqs" | "catalog_packages";
+export type Table =
+  | "bookings"
+  | "callback_requests"
+  | "settings"
+  | "feedback"
+  | "faqs"
+  | "catalog_packages"
+  | "documents"
+  | "doc_chunks";
 
 type BookingRow = {
   id: string;
@@ -54,6 +62,30 @@ export async function insert<R extends { id: string; created_at: string }>(table
     throw new StorageNotConfigured("Set SUPABASE_URL and SUPABASE_SECRET_KEY to store requests.");
   }
   return insertIntoFile<R>(table, { ...row, id: randomUUID(), created_at: new Date().toISOString() } as R);
+}
+
+/** Inserts many rows in one request (document chunks). Returns nothing. */
+export async function insertMany(table: Table, rows: Record<string, unknown>[]): Promise<void> {
+  if (rows.length === 0) return;
+  const sb = supabase();
+  if (sb) {
+    const res = await fetch(`${sb.url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: { apikey: sb.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(rows),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Supabase insert into ${table} failed: ${res.status} ${await res.text()}`);
+    return;
+  }
+  if (process.env.NODE_ENV === "production" && !process.env.BOOKINGS_FILE) {
+    throw new StorageNotConfigured("Set SUPABASE_URL and SUPABASE_SECRET_KEY to store data.");
+  }
+  const all = await readAll();
+  const list = (all[table] ??= []);
+  for (const r of rows) list.push({ id: randomUUID(), created_at: new Date().toISOString(), ...r });
+  await mkdir(/* turbopackIgnore: true */ path.dirname(file()), { recursive: true });
+  await writeFile(/* turbopackIgnore: true */ file(), JSON.stringify(all, null, 2));
 }
 
 export async function saveBooking(input: BookingInput): Promise<Booking> {
@@ -208,5 +240,17 @@ export async function deleteRow(table: Table, id: string): Promise<void> {
   }
   const all = await readAll();
   all[table] = ((all[table] ?? []) as { id: string }[]).filter((r) => r.id !== id);
+  await writeFile(/* turbopackIgnore: true */ file(), JSON.stringify(all, null, 2));
+}
+
+/** All rows of a table in the local file store (development only). */
+export async function fileRows<T>(table: Table): Promise<T[]> {
+  return ((await readAll())[table] ?? []) as T[];
+}
+
+/** Removes every file-store row whose column equals value (Postgres does this with ON DELETE CASCADE). */
+export async function fileDeleteWhere(table: Table, column: string, value: string): Promise<void> {
+  const all = await readAll();
+  all[table] = ((all[table] ?? []) as Record<string, unknown>[]).filter((r) => r[column] !== value);
   await writeFile(/* turbopackIgnore: true */ file(), JSON.stringify(all, null, 2));
 }

@@ -2,7 +2,9 @@ import type { CatalogRow } from "@/lib/knowledge/catalog";
 import type { Faq } from "@/lib/knowledge/faqs";
 import type { Experience } from "@/lib/data";
 import { formatReceived } from "@/lib/admin/rows";
-import { deleteFaq, dismissFeedback, removePackage, resetPackage } from "./knowledge-actions";
+import type { DocumentRow } from "@/lib/knowledge/documents";
+import { deleteFaq, dismissDraft, dismissFeedback, removeDocument, removePackage, resetPackage } from "./knowledge-actions";
+import { DocumentUpload } from "./DocumentUpload";
 import { FaqForm, PackageForm } from "./KnowledgeForms";
 
 export type FeedbackRow = { id: string; created_at: string; rating: "up" | "down"; question: string; answer: string; resolved: boolean };
@@ -178,6 +180,69 @@ export function Packages({ experiences, overrides }: { experiences: Experience[]
           </div>
         </details>
       </div>
+    </section>
+  );
+}
+
+const kb = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+
+export function Documents({ documents }: { documents: DocumentRow[] }) {
+  const drafts = documents.flatMap((d) => d.drafts.map((draft, i) => ({ ...draft, doc: d, key: `${d.id}:${i}` })));
+  return (
+    <section className="mt-12">
+      <Heading
+        id="documents"
+        title="Documents"
+        count={documents.length}
+        note="Upload guides, briefings or policies. The text is split into passages and indexed, and the assistant searches them when the website data and approved answers do not cover a question, naming the document it used. Files are stored privately."
+      />
+      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+        <div className={card}>
+          <DocumentUpload />
+        </div>
+        <div className={card}>
+          {documents.length === 0 ? (
+            <p className="text-[14px] text-muted">No documents yet.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {documents.map((d) => (
+                <li key={d.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <div className="min-w-0">
+                    <p className="truncate text-[14.5px] font-medium text-ink">{d.name}</p>
+                    <p className="text-[12.5px] text-muted">
+                      {kb(d.size_bytes)} &middot; {d.chunk_count} passages &middot; {formatReceived(d.created_at)}
+                    </p>
+                  </div>
+                  <form action={removeDocument}>
+                    <input type="hidden" name="id" value={d.id} />
+                    <button className="text-[13px] text-muted underline underline-offset-2 hover:text-danger">Delete</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      {drafts.length > 0 && (
+        <details className="mt-8">
+          <summary className="cursor-pointer text-[15px] font-medium text-ink">Suggested answers from documents ({drafts.length})</summary>
+          <p className="mt-1 max-w-2xl text-[13.5px] text-muted">
+            Drafted from the uploaded text. Check and edit each one; approved answers are used directly, without a document search.
+          </p>
+          <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
+            {drafts.map((d) => (
+              <div key={d.key} className={card}>
+                <p className="mb-3 text-[12.5px] text-muted">From {d.doc.name}</p>
+                <FaqForm draft={d.key} question={d.question} answer={d.answer} submit="Approve answer" />
+                <form action={dismissDraft} className="mt-3">
+                  <input type="hidden" name="draft" value={d.key} />
+                  <button className="text-[13px] text-muted underline underline-offset-2 hover:text-ink">Dismiss</button>
+                </form>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
     </section>
   );
 }
