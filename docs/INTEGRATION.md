@@ -115,11 +115,15 @@ The page can also open or close the chat from its own buttons:
 <button onclick="GreedyChat.open()">Talk to us</button>
 ```
 
-### 3.6 Check it
+### 3.6 See the requests
+
+Open `https://chat.greedyadventures.com/admin` and sign in with `ADMIN_PASSWORD`. Booking requests and call backs are listed newest first, with WhatsApp and phone links and a CSV download for each table. Nobody on the team needs a Supabase login.
+
+### 3.7 Check it
 
 1. Open the live site. The "Ask us" button appears bottom right.
 2. Ask "It's my first jump. Where should I go?". Tandem cards should appear.
-3. Book a package with a test name, press **Confirm**, and check that a row appears in the Supabase `bookings` table. Delete the test row afterwards.
+3. Book a package with a test name, press **Confirm**, then refresh `/admin`: the request should be at the top. Delete the test row in Supabase afterwards.
 4. On a phone, the chat should open full screen and close with the X.
 
 If the button appears but the panel is blank, the site's origin is missing from `EMBED_ALLOWED_ORIGINS` (the browser console says "violates the following Content Security Policy directive: frame-ancestors"). Add it and redeploy.
@@ -155,6 +159,7 @@ Set these in Vercel under **Project > Settings > Environment Variables**, for th
 | `SUPABASE_URL` | yes | `https://abcd.supabase.co` | Project URL |
 | `SUPABASE_SECRET_KEY` | yes | `sb_secret_...` | Server only. Never the publishable key. |
 | `EMBED_ALLOWED_ORIGINS` | for the embed | `https://greedyadventures.com https://www.greedyadventures.com` | Space-separated. Read at build time. |
+| `ADMIN_PASSWORD` | for `/admin` | a long random phrase | 8+ characters. Empty keeps the admin page closed. |
 
 None of these values are sent to the browser. Keys stay in Vercel and are never committed to the repository.
 
@@ -165,6 +170,7 @@ None of these values are sent to the browser. Keys stay in Vercel and are never 
 - **Framing.** `/embed` sends `Content-Security-Policy: frame-ancestors 'self' <EMBED_ALLOWED_ORIGINS>`, so only the listed sites can show the chat in a frame. Every other page sends `frame-ancestors 'self'`.
 - **Keys.** The model key and the Supabase secret key exist only as server environment variables on the chat deployment.
 - **Database.** Both tables have row level security on and no policies. Only the server, with the secret key, can insert, and nothing can read the tables from a browser.
+- **Admin.** `/admin` is closed until `ADMIN_PASSWORD` is set. The password is compared on the server in constant time; the browser keeps only an HMAC of it in an httpOnly, SameSite=Strict cookie for 8 hours. Changing the password signs everyone out. CSV cells are escaped so a spreadsheet cannot run them as formulas.
 - **Saving.** The model can only show a booking card. A row is written only when the customer presses Confirm, and every field is validated on the server.
 - **Messages from the frame.** The embed script only reacts to messages from the chat's own origin.
 - **Rate limit (to add).** `/api/chat` has no rate limit yet. Before heavy traffic, add one, for example with the Vercel Firewall rate-limiting rules on `/api/chat`, and keep the OpenAI project budget limit.
@@ -191,7 +197,8 @@ Topics the site does not answer (for example time slots or a phone number) are l
 - [ ] `EMBED_ALLOWED_ORIGINS` lists every live origin (with and without `www`)
 - [ ] Subdomain added and showing as valid in Vercel
 - [ ] Test booking and test call back saved, then deleted
-- [ ] Someone on the team checks the `bookings` and `callback_requests` tables daily, or a notification is added (not built yet)
+- [ ] `ADMIN_PASSWORD` set and shared only with the team
+- [ ] Someone on the team checks `/admin` daily, or a notification is added (not built yet)
 - [ ] Rate limit on `/api/chat`
 
 ---

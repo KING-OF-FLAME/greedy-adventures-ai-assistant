@@ -74,3 +74,6 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
   - Origin not on the list (localhost:4001): the browser refuses the frame.
   - Guide: docs/INTEGRATION.md.
 - README pass 2 (prompt 012): emoji headings removed, flat-square badges, an "at a glance" SVG and three GIF clips cut from a real screen recording (docs/readme/clip-*.gif). Also added an "Add it to a website" section linking docs/INTEGRATION.md. Before every commit the tree is grepped for OpenAI, Supabase, JWT, Google, Groq and Vercel key patterns.
+- Admin page (asked in prompt 013). `/admin` is behind `ADMIN_PASSWORD`. A server action compares the password in constant time and sets an httpOnly, SameSite=Strict cookie holding an HMAC of it for 8 hours. The page shows booking and call-back tables newest first, with WhatsApp and tel links. CSV export lives at `/admin/export/{bookings|callbacks}`, with formula-safe cells that leave phone numbers alone.
+  - Bug found: with cacheComponents on, the "admin off" state was prerendered at build time, so the page now awaits `connection()` first.
+  - Tested end to end: signed-out CSV gets a 401; a wrong password shows an error; after sign-in the booking count was 0. A booking confirmed in the chat (GA-4C51EE97) then showed after Refresh, the CSV held the row, and sign-out returned to the login form. Test rows deleted.

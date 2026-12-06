@@ -1,0 +1,182 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense, type ReactNode } from "react";
+import { adminEnabled, isAdmin } from "@/lib/admin/auth";
+import { bookingView, callbackView, formatReceived } from "@/lib/admin/rows";
+import { listRows, type StoredBooking, type StoredCallback } from "@/lib/bookings/repo";
+import { formatDate } from "@/lib/format";
+import { logout } from "./actions";
+import { LoginForm } from "./LoginForm";
+
+export const metadata: Metadata = {
+  title: "Requests | Greedy Adventures",
+  robots: { index: false, follow: false },
+};
+
+// Booking requests and call backs saved by the chat, for the Greedy Adventures
+// team. Locked with ADMIN_PASSWORD; rows are read on the server with the
+// Supabase secret key and never exposed to the browser otherwise.
+export default function AdminPage() {
+  return (
+    <main className="min-h-dvh bg-white px-5 py-8 text-ink sm:px-10">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-[12px] font-semibold tracking-[0.2em] text-muted uppercase">Greedy Adventures</p>
+        <h1 className="display mt-1 text-[44px] leading-none sm:text-[56px]">Requests</h1>
+        <Suspense fallback={<p className="mt-10 text-[14px] text-muted">Loading</p>}>
+          <AdminBody />
+        </Suspense>
+      </div>
+    </main>
+  );
+}
+
+async function AdminBody() {
+  // Read settings per request, not at build time.
+  await connection();
+  if (!adminEnabled()) {
+    return (
+      <Note>
+        The admin page is off. Set <code>ADMIN_PASSWORD</code> (8 characters or more) in the environment and redeploy.
+      </Note>
+    );
+  }
+  if (!(await isAdmin())) return <LoginForm />;
+
+  let bookings: StoredBooking[];
+  let callbacks: StoredCallback[];
+  try {
+    [bookings, callbacks] = await Promise.all([
+      listRows<StoredBooking>("bookings"),
+      listRows<StoredCallback>("callback_requests"),
+    ]);
+  } catch (e) {
+    console.error("admin read failed", e);
+    return <Note>Could not read the requests. Check SUPABASE_URL and SUPABASE_SECRET_KEY.</Note>;
+  }
+
+  return (
+    <>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <a
+          href="/admin"
+          className="inline-flex h-10 items-center rounded-full bg-ink px-5 text-[14px] font-medium text-white hover:bg-black"
+        >
+          Refresh
+        </a>
+        <form action={logout}>
+          <button
+            type="submit"
+            className="inline-flex h-10 items-center rounded-full border border-line bg-white px-5 text-[14px] font-medium text-ink hover:border-ink-2"
+          >
+            Sign out
+          </button>
+        </form>
+        <p className="text-[13px] text-muted">Newest first. Times in India time (IST).</p>
+      </div>
+
+      <Section
+        title="Booking requests"
+        count={bookings.length}
+        csv="/admin/export/bookings"
+        empty="No booking requests yet. They appear here when someone presses Confirm in the chat."
+      >
+        {bookings.length > 0 && (
+          <Table
+            head={["Received", "Reference", "Jump", "Date", "People", "Total", "Name", "WhatsApp"]}
+            rows={bookings.map(bookingView).map((b) => [
+              formatReceived(b.received),
+              <span key="r" className="font-medium">{b.reference}</span>,
+              <span key="j">
+                {b.experience}
+                <span className="block text-muted">{b.package}</span>
+              </span>,
+              formatDate(b.date),
+              b.people,
+              b.total,
+              b.name,
+              <a key="w" className="underline underline-offset-2" href={`https://wa.me/${b.whatsapp.replace(/\D/g, "")}`}>
+                {b.whatsapp}
+              </a>,
+            ])}
+          />
+        )}
+      </Section>
+
+      <Section
+        title="Call back requests"
+        count={callbacks.length}
+        csv="/admin/export/callbacks"
+        empty="No call back requests yet. They appear here when someone leaves a number on the call-back card."
+      >
+        {callbacks.length > 0 && (
+          <Table
+            head={["Received", "Phone", "Asked about"]}
+            rows={callbacks.map(callbackView).map((c) => [
+              formatReceived(c.received),
+              <a key="p" className="underline underline-offset-2" href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}>
+                {c.phone}
+              </a>,
+              c.topic,
+            ])}
+          />
+        )}
+      </Section>
+    </>
+  );
+}
+
+function Section(props: { title: string; count: number; csv: string; empty: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h2 className="display text-[30px] leading-none">
+          {props.title} <span className="text-muted">{props.count}</span>
+        </h2>
+        {props.count > 0 && (
+          <Link
+            href={props.csv}
+            prefetch={false}
+            className="inline-flex h-9 items-center rounded-full border border-line bg-white px-4 text-[13.5px] font-medium text-ink hover:border-ink-2"
+          >
+            Download CSV
+          </Link>
+        )}
+      </div>
+      {props.count === 0 ? <p className="mt-4 text-[14px] text-muted">{props.empty}</p> : props.children}
+    </section>
+  );
+}
+
+function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+  return (
+    <div className="mt-4 overflow-x-auto rounded-card border border-line">
+      <table className="w-full min-w-[720px] border-collapse text-left text-[14px]">
+        <thead className="bg-mist text-[12px] tracking-[0.06em] text-muted uppercase">
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col" className="px-4 py-3 font-semibold whitespace-nowrap">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((cells, i) => (
+            <tr key={i} className="border-t border-line align-top">
+              {cells.map((c, j) => (
+                <td key={j} className="px-4 py-3">
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Note({ children }: { children: ReactNode }) {
+  return <p className="mt-10 max-w-xl rounded-card border border-line p-5 text-[14px] text-ink">{children}</p>;
+}

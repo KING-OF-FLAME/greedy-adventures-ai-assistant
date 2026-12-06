@@ -75,6 +75,7 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 - **Grounded answers.** Every fact comes from [`src/data/site-data.json`](src/data/site-data.json). Questions the site doesn't answer (age for most jumps, time slots, a phone number, refunds beyond the stated policy) get "I'm not sure" and a **call-back card**.
 - **Replies in the user's language**, in 1-3 short sentences.
 - **Embeddable** on any website with one script tag, limited to the sites you allow.
+- **Admin page** at `/admin`, behind a password: booking and call-back requests, newest first, with CSV download. The team never needs to open Supabase.
 
 ---
 
@@ -107,9 +108,9 @@ flowchart LR
 
 ```
 src/
-  app/                 page, layout, embed, api/chat, api/bookings, api/callbacks
+  app/                 page, layout, embed, admin, api/chat, api/bookings, api/callbacks
   data/                site-data.json (only source of facts), SOURCES.md
-  lib/                 data loader, model setup, prompt, tools, bookings repo + schema
+  lib/                 data loader, model setup, prompt, tools, bookings repo + schema, admin auth
   components/site/     homepage sections
   components/chat/     provider, widget, messages, composer
   components/cards/    PackageCard, MediaCard, BookingCard, HandoffCard
@@ -150,8 +151,19 @@ Without Supabase settings, `npm run dev` saves bookings to a JSON file in the OS
 | `SUPABASE_SECRET_KEY` | for Postgres | the `sb_secret_...` key, server only. The publishable key is blocked by row level security. |
 | `BOOKINGS_FILE` | no | path of the local JSON store |
 | `EMBED_ALLOWED_ORIGINS` | for the embed | sites allowed to show the chat in an iframe, space-separated |
+| `ADMIN_PASSWORD` | for `/admin` | password for the requests page, 8+ characters. Empty keeps it closed. |
 
 Keys live only in `.env.local` and in Vercel's environment variables. `.env*` files are git-ignored except `.env.example`.
+
+### Admin page
+
+Open `/admin` and sign in with `ADMIN_PASSWORD` to see every booking request and call back, newest first, with a CSV download for each.
+
+<div align="center">
+<img src="docs/readme/admin.png" alt="Admin page with a booking requests table and a call back requests table, each with a Download CSV button" width="90%">
+</div>
+
+The password is checked on the server and only an HMAC of it is kept, in an httpOnly cookie that lasts 8 hours. Rows are read on the server with the Supabase secret key.
 
 ### Database
 
@@ -229,7 +241,7 @@ Honest list of what this does not do yet:
 
 - **No payment.** Confirm sends a booking request; the team confirms on WhatsApp. A payment gateway (Razorpay or Stripe) would come after a confirmed slot.
 - **No WhatsApp or email message is sent.** The request is stored; nobody is notified automatically.
-- **No admin view.** Bookings and call-back requests are read in the Supabase table editor.
+- **Admin is read-only and has one shared password.** No per-person logins, no status changes (confirmed, cancelled) yet.
 - **No time slots.** The site doesn't publish them, so the card asks for a date only.
 - **The site disagrees with itself in places** (homepage card prices vs package pages, Pokhara altitude 10,000 vs 13,000 ft). The chat uses package-page values; the list is in [`src/data/SOURCES.md`](src/data/SOURCES.md).
 - **Data is a snapshot** taken from the site on 6 Dec 2026, not a live sync.

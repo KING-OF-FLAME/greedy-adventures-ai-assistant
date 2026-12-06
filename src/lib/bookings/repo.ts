@@ -103,3 +103,24 @@ async function readAll(): Promise<Partial<Record<Table, unknown[]>>> {
     return {};
   }
 }
+
+export type StoredBooking = BookingRow;
+export type StoredCallback = { id: string; phone: string; topic: string; created_at: string };
+
+/** Newest rows first, for the admin page. Server only: uses the secret key. */
+export async function listRows<T extends { created_at: string }>(table: Table, limit = 500): Promise<T[]> {
+  const sb = supabase();
+  if (sb) {
+    const res = await fetch(`${sb.url}/rest/v1/${table}?select=*&order=created_at.desc&limit=${limit}`, {
+      headers: { apikey: sb.key },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Supabase read from ${table} failed: ${res.status} ${await res.text()}`);
+    return (await res.json()) as T[];
+  }
+  if (process.env.NODE_ENV === "production" && !process.env.BOOKINGS_FILE) {
+    throw new StorageNotConfigured("Set SUPABASE_URL and SUPABASE_SECRET_KEY to read requests.");
+  }
+  const rows = ((await readAll())[table] ?? []) as T[];
+  return rows.sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, limit);
+}
