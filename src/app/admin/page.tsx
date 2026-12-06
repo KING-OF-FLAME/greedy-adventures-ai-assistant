@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
-import { adminEnabled, isAdmin } from "@/lib/admin/auth";
+import { adminEnabled, isAdmin, passwordSource } from "@/lib/admin/auth";
+import { KEY_ENV, PROVIDERS, modelConfig, savedKey, storedAi } from "@/lib/settings/runtime";
 import { bookingView, callbackView, formatReceived } from "@/lib/admin/rows";
 import { getSetting, listRows, type StoredBooking, type StoredCallback } from "@/lib/bookings/repo";
 import { formatDate } from "@/lib/format";
@@ -9,6 +10,7 @@ import { smtpSettings, storedSmtp } from "@/lib/notify/mail";
 import { logout } from "./actions";
 import { LoginForm } from "./LoginForm";
 import { NotifySettings, type SmtpView } from "./NotifySettings";
+import { SettingsPanel, type SettingsView } from "./SettingsPanel";
 import { Answers, Documents, NeedsAnswer, Packages, type FeedbackRow } from "./KnowledgeSections";
 import { listDocuments, type DocumentRow } from "@/lib/knowledge/documents";
 import { refreshCatalog, type CatalogRow } from "@/lib/knowledge/catalog";
@@ -40,7 +42,7 @@ export default function AdminPage() {
 async function AdminBody() {
   // Read settings per request, not at build time.
   await connection();
-  if (!adminEnabled()) {
+  if (!(await adminEnabled())) {
     return (
       <Note>
         The admin page is off. Set <code>ADMIN_PASSWORD</code> (8 characters or more) in the environment and redeploy.
@@ -104,7 +106,7 @@ async function AdminBody() {
         <p className="text-[13px] text-muted">Newest first. Times in India time (IST).</p>
       </div>
       <nav aria-label="Sections" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] text-ink-2">
-        {[["Requests", "#requests"], ["Needs an answer", "#needs-answer"], ["Approved answers", "#answers"], ["Packages", "#packages"], ["Documents", "#documents"], ["Notifications", "#notifications"]].map(([t, h]) => (
+        {[["Requests", "#requests"], ["Needs an answer", "#needs-answer"], ["Approved answers", "#answers"], ["Packages", "#packages"], ["Documents", "#documents"], ["Notifications", "#notifications"], ["Settings", "#settings"]].map(([t, h]) => (
           <a key={h} href={h} className="underline-offset-4 hover:text-ink hover:underline">
             {t}
           </a>
@@ -175,8 +177,47 @@ async function AdminBody() {
         </p>
         <NotifySettings email={notifyEmail ?? ""} smtp={smtp} />
       </section>
+
+      <section className="mt-12">
+        <h2 id="settings" className="display scroll-mt-6 text-[30px] leading-none">Settings</h2>
+        <p className="mt-2 text-[14px] text-muted">
+          The AI model, its keys and the admin password, without a redeploy. Anything left empty here uses the environment.
+        </p>
+        <SettingsPanel view={await settingsView()} />
+      </section>
     </>
   );
+}
+
+const LABELS = { openai: "OpenAI", groq: "Groq", google: "Google Gemini" } as const;
+
+/** Settings for the page. Keys are never sent to the browser: only where they come from and a saved key's last 4 characters. */
+async function settingsView(): Promise<SettingsView> {
+  const ai = await storedAi();
+  let provider = "not set", model = "not set";
+  try {
+    const c = await modelConfig();
+    [provider, model] = [c.provider, c.modelId];
+  } catch {
+    // Neither /admin nor the environment names a model yet.
+  }
+  const keys = await Promise.all(
+    PROVIDERS.map(async (p) => {
+      const saved = await savedKey(p);
+      return { provider: p, label: LABELS[p], env: KEY_ENV[p], saved: saved ? saved.slice(-4) : null, fromEnv: Boolean(process.env[KEY_ENV[p]]?.trim()) };
+    }),
+  );
+  return {
+    provider,
+    model,
+    savedProvider: ai.provider ?? "",
+    savedModel: ai.model ?? "",
+    envProvider: process.env.AI_PROVIDER?.trim() ?? "",
+    envModel: process.env.AI_MODEL?.trim() ?? "",
+    keys,
+    passwordSource: await passwordSource(),
+    canStoreSecrets: Boolean(process.env.SETTINGS_SECRET || process.env.ADMIN_PASSWORD),
+  };
 }
 
 function Section(props: { title: string; count: number; csv: string; empty: string; children: ReactNode }) {

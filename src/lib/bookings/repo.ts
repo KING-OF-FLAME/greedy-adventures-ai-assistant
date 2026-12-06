@@ -168,7 +168,7 @@ export async function listRows<T extends { created_at: string }>(table: Table, l
 }
 
 // Settings edited from /admin (one row per key).
-export type SettingKey = "notify_email" | "smtp";
+export type SettingKey = "notify_email" | "smtp" | "ai" | "admin_password";
 
 export async function getSetting(key: SettingKey): Promise<string | null> {
   const sb = supabase();

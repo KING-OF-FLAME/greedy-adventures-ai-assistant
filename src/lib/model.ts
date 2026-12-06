@@ -1,25 +1,29 @@
-import { google } from "@ai-sdk/google";
-import { groq } from "@ai-sdk/groq";
-import { openai } from "@ai-sdk/openai";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGroq } from "@ai-sdk/groq";
+import { createOpenAI } from "@ai-sdk/openai";
+import { modelConfig, providerKey, type ProviderName } from "@/lib/settings/runtime";
 
-// The provider and model come from env, so the app can move between a paid
-// test key and a free tier without code changes. Each provider reads its own
-// key from env: OPENAI_API_KEY, GROQ_API_KEY or GOOGLE_GENERATIVE_AI_API_KEY.
-const providers = { openai, groq, google } as const;
+// The provider, model and key come from /admin when set there, else from env
+// (AI_PROVIDER, AI_MODEL, and OPENAI_API_KEY, GROQ_API_KEY or
+// GOOGLE_GENERATIVE_AI_API_KEY), so nothing is hardcoded and a key can be
+// changed without a redeploy.
+const factories = { openai: createOpenAI, groq: createGroq, google: createGoogleGenerativeAI } as const;
 
-export type ProviderName = keyof typeof providers;
+export type { ProviderName };
 
-export function getModelConfig() {
-  const provider = (process.env.AI_PROVIDER ?? "").trim() as ProviderName;
-  const modelId = (process.env.AI_MODEL ?? "").trim();
-  if (!(provider in providers)) {
-    throw new Error(`AI_PROVIDER must be one of: ${Object.keys(providers).join(", ")}.`);
-  }
-  if (!modelId) throw new Error("AI_MODEL is not set.");
-  return { provider, modelId };
+/** A language model for a given provider, model and key (also used to test a setting before saving it). */
+export function buildModel(provider: ProviderName, modelId: string, apiKey?: string) {
+  return factories[provider]({ apiKey })(modelId);
 }
 
-export function getModel() {
-  const { provider, modelId } = getModelConfig();
-  return providers[provider](modelId);
+export async function getModel() {
+  const { provider, modelId } = await modelConfig();
+  return buildModel(provider, modelId, await providerKey(provider));
+}
+
+/** OpenAI embeddings for documents, with the key from /admin or OPENAI_API_KEY. Null without a key. */
+export async function getEmbeddingModel() {
+  const apiKey = await providerKey("openai");
+  if (!apiKey) return null;
+  return createOpenAI({ apiKey }).embeddingModel(process.env.EMBEDDING_MODEL?.trim() || "text-embedding-3-small");
 }

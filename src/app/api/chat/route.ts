@@ -23,7 +23,7 @@ export async function POST(req: Request) {
   const [, faqs, docs] = await Promise.all([refreshCatalog(), getFaqs(), documentContext(question)]);
 
   const result = streamText({
-    model: getModel(),
+    model: await getModel(),
     instructions: INSTRUCTIONS + faqInstructions(faqs) + docs.text,
     messages: await convertToModelMessages(messages),
     tools,

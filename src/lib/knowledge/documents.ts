@@ -1,7 +1,7 @@
 import { cosineSimilarity, embed, embedMany, generateText, Output } from "ai";
-import { openai } from "@ai-sdk/openai";
 import { z } from "zod";
-import { getModel } from "@/lib/model";
+import { getEmbeddingModel, getModel } from "@/lib/model";
+import { providerKey } from "@/lib/settings/runtime";
 import { deleteRow, fileDeleteWhere, fileRows, insert, insertMany, supabase, updateRow } from "@/lib/bookings/repo";
 
 // Documents the team uploads in /admin (PDF, DOCX, TXT, MD). The text is split
@@ -43,7 +43,11 @@ export type DocumentRow = {
 export type Draft = { question: string; answer: string };
 export type DocHit = { document: string; excerpt: string; similarity: number; score: number };
 
-const embeddingModel = () => openai.embeddingModel(process.env.EMBEDDING_MODEL?.trim() || "text-embedding-3-small");
+async function embeddingModel() {
+  const m = await getEmbeddingModel();
+  if (!m) throw new Error("No OpenAI key: set it in /admin > Settings or OPENAI_API_KEY.");
+  return m;
+}
 
 export function docMime(name: string, type: string): string | null {
   if (DOC_TYPES[type]) return type;
@@ -104,7 +108,7 @@ const draftSchema = z.object({
 async function draftAnswers(name: string, text: string): Promise<Draft[]> {
   try {
     const { output } = await generateText({
-      model: getModel(),
+      model: await getModel(),
       output: Output.object({ schema: draftSchema }),
       prompt:
         `Below is a document called "${name}" uploaded by the Greedy Adventures team (a skydiving booking company). ` +
@@ -143,7 +147,7 @@ export async function ingestDocument(name: string, mime: string, bytes: Uint8Arr
   if (chunks.length === 0) throw new Error("No text found in this file. Scanned PDFs need OCR first.");
 
   // Embed before writing anything, so a failure leaves no half-saved document.
-  const { embeddings } = await embedMany({ model: embeddingModel(), values: chunks, maxParallelCalls: 2 });
+  const { embeddings } = await embedMany({ model: await embeddingModel(), values: chunks, maxParallelCalls: 2 });
 
   for (const old of (await listDocuments()).filter((d) => d.name === name)) await deleteDocument(old.id);
 
@@ -215,7 +219,7 @@ type ChunkRow = { id: string; document_id: string; content: string; embedding: n
 
 /** Hybrid search over uploaded documents: top chunks with the document name to cite. */
 export async function searchDocuments(query: string, k = TOP_K): Promise<DocHit[]> {
-  const { embedding } = await embed({ model: embeddingModel(), value: query });
+  const { embedding } = await embed({ model: await embeddingModel(), value: query });
   const sb = supabase();
   if (sb) {
     const res = await fetch(`${sb.url}/rest/v1/rpc/match_doc_chunks`, {
@@ -295,7 +299,7 @@ const NONE: DocContext = { text: "", hits: [] };
 
 export async function documentContext(question: string): Promise<DocContext> {
   const q = question.trim().slice(0, 500);
-  if (q.length < 3 || !process.env.OPENAI_API_KEY) return NONE;
+  if (q.length < 3 || !(await providerKey("openai"))) return NONE;
   try {
     if (!(await hasDocuments())) return NONE;
     const all = await searchDocuments(q);
@@ -340,7 +344,7 @@ const SOURCE_SIMILARITY = Number(process.env.DOC_SOURCE_SIMILARITY ?? 0.5);
 export async function usedSources(question: string, reply: string, hits: DocHit[], toolText = ""): Promise<string[]> {
   if (hits.length === 0 || reply.trim().length < 20) return [];
   try {
-    const { embeddings } = await embedMany({ model: embeddingModel(), values: [reply, ...hits.map((h) => h.excerpt)] });
+    const { embeddings } = await embedMany({ model: await embeddingModel(), values: [reply, ...hits.map((h) => h.excerpt)] });
     const [r, ...ex] = embeddings;
     // Words the reply could have taken from the question or from this turn's
     // tool results (site data) are no evidence that a document was used.

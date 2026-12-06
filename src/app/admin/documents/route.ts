@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin/auth";
 import { docMime, forgetDocumentCount, ingestDocument, MAX_DOC_BYTES } from "@/lib/knowledge/documents";
+import { providerKey } from "@/lib/settings/runtime";
 
 // Lives under /admin so the admin cookie (path /admin) is sent with it.
 // One file per request: the admin page sends several files one after another,
@@ -19,8 +20,8 @@ export async function POST(req: Request) {
   if (!mime) return NextResponse.json({ error: "Use a PDF, DOCX, TXT or MD file." }, { status: 415 });
   if (file.size === 0) return NextResponse.json({ error: "The file is empty." }, { status: 400 });
   if (file.size > MAX_DOC_BYTES) return NextResponse.json({ error: "Files must be 4 MB or smaller." }, { status: 413 });
-  if (!process.env.OPENAI_API_KEY) {
-    return NextResponse.json({ error: "Set OPENAI_API_KEY: documents are embedded with OpenAI text-embedding-3-small." }, { status: 503 });
+  if (!(await providerKey("openai"))) {
+    return NextResponse.json({ error: "Add an OpenAI key in Settings (or OPENAI_API_KEY): documents are embedded with OpenAI text-embedding-3-small." }, { status: 503 });
   }
 
   try {
