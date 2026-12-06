@@ -1,22 +1,33 @@
-import { createUIMessageStream, createUIMessageStreamResponse, type UIMessage } from "ai";
+import {
+  convertToModelMessages,
+  createUIMessageStreamResponse,
+  isStepCount,
+  streamText,
+  toUIMessageStream,
+  type UIMessage,
+} from "ai";
+import { getModel } from "@/lib/model";
 
-// Phase 2 stub: answers in the AI SDK v7 UI message stream format with no model.
-// Phase 3 replaces this with streamText + the model from env (AI_MODEL).
+export const maxDuration = 30;
+
+// Phase 3: a real model, no tools yet. Phase 5 adds the tools and cards,
+// Phase 7 the full system prompt.
+const INSTRUCTIONS =
+  "You are the booking assistant for Greedy Adventures, a skydiving booking site. " +
+  "Keep replies short and plain. Do not state any prices, limits or facts yet: " +
+  "say the package details are coming soon.";
+
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
-  const turns = messages.filter((m) => m.role === "user").length;
 
-  const stream = createUIMessageStream({
-    execute: ({ writer }) => {
-      writer.write({ type: "start" });
-      writer.write({ type: "text-start", id: "stub" });
-      for (const word of ["Stub ", "reply ", `to message ${turns}.`]) {
-        writer.write({ type: "text-delta", id: "stub", delta: word });
-      }
-      writer.write({ type: "text-end", id: "stub" });
-      writer.write({ type: "finish" });
-    },
+  const result = streamText({
+    model: getModel(),
+    instructions: INSTRUCTIONS,
+    messages: await convertToModelMessages(messages),
+    stopWhen: isStepCount(5),
   });
 
-  return createUIMessageStreamResponse({ stream });
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream: result.stream }),
+  });
 }
