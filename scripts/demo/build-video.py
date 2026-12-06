@@ -47,40 +47,46 @@ TECH = [
 ]
 # Where the slow zoom on each held result points (x, y in the 1280x800 frame).
 FOCUS = {"home": (640, 330), "first": (1170, 420), "general": (1170, 420), "packages": (1170, 400), "media": (1170, 430),
-         "booking": (1170, 450), "confirm": (1170, 400), "handoff": (1170, 470), "embed": (1150, 520), "admin": (900, 560),
+         "booking": (1170, 450), "confirm": (1170, 400), "handoff": (1170, 470), "embed": (1060, 480), "admin": (900, 560),
          "notify": (640, 640), "inbox": (800, 380), "teach": (500, 520), "pkgs": (420, 420), "docs": (640, 560),
          "after": (1170, 500), "rag": (1170, 560), "outro": (640, 330)}
 TOP = {"notify"}  # scenes whose captions go top-left, so they don't hide the result
 GAP, MIN_HOLD, MAX_SPEED, KEEP, TAIL, BREATH = 1.1, 1.2, 2.2, 0.45, 1.8, 0.5
 
-ev = json.load(open(f"{REC}/events.json"))
+# EMBED_REC (optional): a separate take of the embed scene (scripts/demo/record-embed.mjs),
+# used in place of the one in the main recording.
+import os
+EMBED_REC = os.environ.get("EMBED_REC", "").rstrip("/")
+RECS = [REC] + ([EMBED_REC] if EMBED_REC else [])
 scenes = {}
-for i, e in enumerate(ev):
-    if e["type"] != "scene": continue
-    j = next(j for j in range(i + 1, len(ev)) if ev[j]["type"] in ("scene", "end"))
-    nxt, body = ev[j]["t"], ev[i + 1:j]
-    h = next(x["t"] for x in body if x["type"] == "hold")
-    after = [x["t"] for x in body if x["type"] == "wait" and x["t"] >= h]
-    hold_end = after[0] if after else nxt
-    # Action pieces: [start, hold] with each wait cut to KEEP at both ends.
-    pieces, cur = [], e["t"]
-    waits = [x for x in body if x["type"] in ("wait", "go") and x["t"] <= h]
-    for w, g in zip(waits[::2], waits[1::2]):
-        if g["t"] - w["t"] > 2 * KEEP + 0.2:
-            pieces += [(cur, w["t"] + KEEP), (g["t"] - KEEP, g["t"])]; cur = g["t"]
-    pieces.append((cur, h))
-    scenes[e["name"]] = (pieces, h, hold_end)
+for src, rec in enumerate(RECS):
+    ev = json.load(open(f"{rec}/events.json"))
+    for i, e in enumerate(ev):
+        if e["type"] != "scene" or (src == 0 and EMBED_REC and e["name"] == "embed"): continue
+        j = next(j for j in range(i + 1, len(ev)) if ev[j]["type"] in ("scene", "end"))
+        nxt, body = ev[j]["t"], ev[i + 1:j]
+        h = next(x["t"] for x in body if x["type"] == "hold")
+        after = [x["t"] for x in body if x["type"] == "wait" and x["t"] >= h]
+        hold_end = after[0] if after else nxt
+        # Action pieces: [start, hold] with each wait cut to KEEP at both ends.
+        pieces, cur = [], e["t"]
+        waits = [x for x in body if x["type"] in ("wait", "go") and x["t"] <= h]
+        for w, g in zip(waits[::2], waits[1::2]):
+            if g["t"] - w["t"] > 2 * KEEP + 0.2:
+                pieces += [(cur, w["t"] + KEEP), (g["t"] - KEEP, g["t"])]; cur = g["t"]
+        pieces.append((cur, h))
+        scenes[e["name"]] = (pieces, h, hold_end, src)
 
 segs, caps, audio, t, voice_end = [], [], [], 0.0, -9.0
 for k, (name, a0, a1, sents) in enumerate(LINES):
-    pieces, h, hold_end = scenes[name]
+    pieces, h, hold_end, src = scenes[name]
     start = max(t + 0.15, voice_end + BREATH)          # when this line starts on the video timeline
     need = (start - t) + (a1 - a0) + GAP
     A = sum(b - a for a, b in pieces)
     speed = 1.0 if A <= 1.6 * need else min(MAX_SPEED, A / need)   # speed up only very long actions
     hold = min(hold_end - h, max(MIN_HOLD, need - A / speed))
-    for a, b in pieces: segs.append((a, b, speed, None))
-    segs.append((h, h + hold, 1.0, FOCUS[name]))
+    for a, b in pieces: segs.append((src, a, b, speed, None))
+    segs.append((src, h, h + hold, 1.0, FOCUS[name]))
     audio.append((a0, a1, start)); voice_end = start + (a1 - a0)
     for s0, s1, text in sents: caps.append((start + s0 - a0, start + s1 - a0, text, "CapTop" if name in TOP else "Cap"))
     scene_len = A / speed + hold
@@ -122,12 +128,13 @@ with open(CAP + ".srt", "w") as f:
     for i, (a, b, x, _) in enumerate(lines, 1):
         f.write(f"{i}\n{ts(a, ',')} --> {ts(b, ',')}\n{x}\n\n")
 
-def seg(i, a, b, sp, focus):
-    base = f"[0:v]trim=start={a:.3f}:end={b:.3f},setpts=(PTS-STARTPTS)/{sp:.4f},fps=30"
+def seg(i, src, a, b, sp, focus):
+    base = f"[{vin[src]}:v]trim=start={a:.3f}:end={b:.3f},setpts=(PTS-STARTPTS)/{sp:.4f},fps=30"
     if not focus: return base + f",setsar=1[v{i}];"
     cx, cy = focus  # zoom from 1.0 to about 1.05 over the hold, on a 2x frame so it stays smooth
     return (base + f",scale=2560:1600,zoompan=z='1+0.00035*on':x='max(0,min(iw-iw/zoom,{2 * cx}-iw/zoom/2))'"
             f":y='max(0,min(ih-ih/zoom,{2 * cy}-ih/zoom/2))':d=1:s=1280x800:fps=30,setsar=1[v{i}];")
+vin = [0] + [3 + len(slides) + k for k in range(len(RECS) - 1)]  # ffmpeg input index per recording
 fc = "".join(seg(i, *x) for i, x in enumerate(segs))
 for k, (name, s0, s1) in enumerate(slides):  # inputs 3.. are the slide PNGs (2x), shown still
     fade = ",fade=t=in:d=0.35:color=white" if k == 0 else ""
@@ -140,7 +147,7 @@ d = int(tech_at * 1000)
 fc += f"[2:a]atrim=0:{TECH[-1][2] + 0.1:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,adelay={d}|{d}[at];"
 fc += "".join(f"[a{i}]" for i in range(len(audio))) + f"[at]amix=inputs={len(audio) + 1}:normalize=0,apad=whole_dur={DUR:.3f},loudnorm=I=-16:TP=-1.5:LRA=11[aout]"
 slide_in = [x for name, _, _ in slides for x in ("-loop", "1", "-i", f"{SLIDES}/{name}.png")]
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{REC}/raw.webm", "-i", VO, "-i", TECH_VO, *slide_in, "-filter_complex", fc,
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"{REC}/raw.webm", "-i", VO, "-i", TECH_VO, *slide_in, *[x for r in RECS[1:] for x in ("-i", f"{r}/raw.webm")], "-filter_complex", fc,
                 "-map", "[vout]", "-map", "[aout]", "-t", f"{DUR:.3f}", "-c:v", "libx264", "-preset", "slow", "-crf", "22",
                 "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", OUT], check=True)
 print(f"wrote {OUT} ({DUR:.1f} s), {CAP}.ass, {CAP}.srt")

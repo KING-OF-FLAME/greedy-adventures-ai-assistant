@@ -9,13 +9,14 @@
 | `captions.ass` | The same captions, styled for burning in |
 | `poster.jpg` | The still used in the main README |
 | `../../scripts/demo/record.mjs` | Playwright script that records the whole flow in one take and logs each scene, wait and hold |
+| `../../scripts/demo/record-embed.mjs` | Records the embed scene alone against the live deployment |
 | `../../scripts/demo/architecture.html`, `tech-slides.mjs` | The architecture slide and the script that renders it in four steps for the closing section |
 | `../../scripts/demo/build-video.py` | Cuts the waits, fits each scene to its voiceover line, adds a slow zoom on held results, appends the architecture slides, writes the captions and the MP4 |
 | `../../scripts/demo/smtp-catcher.py`, `inbox.html` | A local SMTP catcher and a plain inbox page, so the lead email can be shown arriving without a real mailbox |
 
 ## How it is cut
 
-- One continuous recording of the production build. Model replies and page loads are cut down to under a second, so nothing on screen waits.
+- One continuous recording of the production build, except the embed scene: that one is recorded separately on a test page that loads the live `embed.js` from greedy-adventures-ai-assistant.vercel.app, so the live deployment answers. Model replies and page loads are cut down to under a second, so nothing on screen waits.
 - Each scene is matched to one paragraph of the voiceover. If the action takes longer than the line, it plays in full and the next line waits a moment; the screen never freezes for the voice.
 - While a result is held on screen, the frame zooms in slowly (to about 105%) on the part being described.
 - The closing section steps through one architecture slide: each voiceover line highlights its part (request flow, grounding, storage and team side), then the stack.
@@ -58,8 +59,9 @@ BOOKINGS_FILE=demo-out/store.json SMTP_HOST=127.0.0.1 SMTP_PORT=2525 ADMIN_PASSW
 python3 scripts/demo/smtp-catcher.py demo-out/stage/mails.json &
 cp examples/embed-test.html scripts/demo/inbox.html demo-out/stage/ && python3 -m http.server 4000 -d demo-out/stage &
 ADMIN_PASSWORD=<same> node scripts/demo/record.mjs demo-out/rec
+node scripts/demo/record-embed.mjs demo-out/embed   # live embed.js; the live EMBED_ALLOWED_ORIGINS must include http://localhost:4000
 node scripts/demo/tech-slides.mjs demo-out/slides
-python3 scripts/demo/build-video.py demo-out/rec voiceover.mp3 demo-out/slides tech-voiceover.mp3
+EMBED_REC=demo-out/embed python3 scripts/demo/build-video.py demo-out/rec voiceover.mp3 demo-out/slides tech-voiceover.mp3
 ```
 
 If a new voiceover take is used, update the paragraph and sentence times in `LINES` (and `TECH`) at the top of `build-video.py`.
