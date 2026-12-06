@@ -4,18 +4,24 @@
 
 <br>
 
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Vercel AI SDK](https://img.shields.io/badge/Vercel%20AI%20SDK-v7-000000?style=flat-square&logo=vercel&logoColor=white)
-![OpenAI](https://img.shields.io/badge/model-gpt--4.1--mini-111111?style=flat-square&logo=openai&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres-1C1C1C?style=flat-square&logo=supabase&logoColor=3ECF8E)
-![Zod](https://img.shields.io/badge/validated-zod-274D82?style=flat-square&logo=zod&logoColor=white)
-![Embed](https://img.shields.io/badge/embed-one%20script%20tag-111111?style=flat-square)
-![pgvector](https://img.shields.io/badge/RAG-pgvector%20%2B%20full%20text-1C1C1C?style=flat-square&logo=postgresql&logoColor=white)
+<h1>Greedy Adventures AI Booking Assistant</h1>
 
-[![Live demo](https://img.shields.io/badge/live%20demo-greedy--adventures--ai--assistant.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://greedy-adventures-ai-assistant.vercel.app)
+[![Live demo](https://img.shields.io/badge/Live%20demo-Open%20the%20app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://greedy-adventures-ai-assistant.vercel.app)
+[![Demo video](https://img.shields.io/badge/Demo%20video-2%3A44-111111?style=for-the-badge)](docs/demo/demo.mp4)
+[![Embed](https://img.shields.io/badge/Embed-one%20script%20tag-2B2B2B?style=for-the-badge&logo=javascript&logoColor=white)](#add-it-to-a-website)
+[![Integration guide](https://img.shields.io/badge/Docs-integration%20guide-2B2B2B?style=for-the-badge&logo=readthedocs&logoColor=white)](docs/INTEGRATION.md)
+
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-0F172A?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8)
+![Vercel AI SDK](https://img.shields.io/badge/AI%20SDK-v7-000000?style=for-the-badge&logo=vercel&logoColor=white)
+
+![OpenAI](https://img.shields.io/badge/OpenAI-gpt--4.1--mini-111111?style=for-the-badge)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-1C1C1C?style=for-the-badge&logo=supabase&logoColor=3ECF8E)
+![pgvector](https://img.shields.io/badge/RAG-pgvector%20%2B%20full%20text-1C1C1C?style=for-the-badge&logo=postgresql&logoColor=white)
+
+![Vercel](https://img.shields.io/badge/Hosted-Vercel%20%2B%20daily%20cron-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![Saved only on Confirm](https://img.shields.io/badge/Bookings-saved%20only%20on%20Confirm-2B2B2B?style=for-the-badge)
 
 **A booking assistant for first-time skydivers, built into a copy of the greedyadventures.com homepage.**
 It answers from what the site says (plus answers, package edits and documents the team adds in `/admin`), shows packages, photos and videos as cards, and fills a booking card.
