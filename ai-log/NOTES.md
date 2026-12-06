@@ -100,3 +100,13 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
     - Voice: one ElevenLabs take (David, eleven_v4, 90.5 s, 1,499 credits), split at its paragraph pauses with silencedetect. Caption line breaks are marked by hand.
   - The recording uses the local file store, not Supabase. A booking Yash made on the live site was already in Supabase, and his name and number must not appear in a public video.
   - Bug found while recording: after "Download CSV", the Notifications Save button hung on "Saving". The CSV link was a Next `<Link>`, which tries a client navigation to the route. It is now a plain `<a download>`.
+- Keep-alive, knowledge and RAG (prompt 017).
+  - Keep-alive: Vercel Cron calls `/api/keepalive` daily (protected by `CRON_SECRET`); it writes one row to `keepalive_log` and deletes rows older than 3 days. Tested on the real project.
+  - Mail server settings moved into `/admin`, the password sealed with AES-256-GCM.
+  - Grounding: general questions (what freefall feels like, what to wear) are answered from general knowledge; booking facts still only from tools. 18-question run in `tests/grounding-run-general.md`.
+  - Learning loop and packages manager: thumbs up/down, "Needs an answer", approved answers, package overrides. One bug found in testing: the caches were per module copy, so a save in `/admin` reached the chat only after 15 s. Moved to `globalThis`. Run in `tests/learning-loop-run.md`.
+  - Documents: PDF, DOCX, TXT, MD to private Storage, chunked, embedded (`text-embedding-3-small`) into pgvector, hybrid search with reciprocal rank fusion, source shown under the answer, drafts for approval. Run in `tests/rag-run.md`.
+    - Search as a model tool was tried first and not used by the model, so retrieval became automatic on every request.
+    - The model cited documents only some of the time, so the citation moved to the server (embedding similarity plus specific shared words; nothing for hand-offs).
+  - New dependencies, with the reason: `unpdf` (PDF text in pure JS, runs on Vercel functions) and `mammoth` (DOCX text).
+

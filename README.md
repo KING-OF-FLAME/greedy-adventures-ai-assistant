@@ -13,14 +13,17 @@
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres-1C1C1C?style=flat-square&logo=supabase&logoColor=3ECF8E)
 ![Zod](https://img.shields.io/badge/validated-zod-274D82?style=flat-square&logo=zod&logoColor=white)
 ![Embed](https://img.shields.io/badge/embed-one%20script%20tag-111111?style=flat-square)
+![pgvector](https://img.shields.io/badge/RAG-pgvector%20%2B%20full%20text-1C1C1C?style=flat-square&logo=postgresql&logoColor=white)
+
+[![Live demo](https://img.shields.io/badge/live%20demo-greedy--adventures--ai--assistant.vercel.app-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://greedy-adventures-ai-assistant.vercel.app)
 
 **A booking assistant for first-time skydivers, built into a copy of the greedyadventures.com homepage.**
-It answers only from what the site says, shows packages, photos and videos as cards, and fills a booking card.
+It answers from what the site says (plus answers, package edits and documents the team adds in `/admin`), shows packages, photos and videos as cards, and fills a booking card.
 Nothing is saved until the user presses Confirm. When it doesn't know, it says so and offers a call back from a person.
 
 [Demo](#demo) · [Screenshots](#screenshots) · [What it does](#what-it-does) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Add it to a website](#add-it-to-a-website) · [Chat SDK](#chat-sdk-and-why) · [Model](#model-and-why) · [What's missing](#whats-missing) · [AI log](#ai-log) · [Creator](#creator)
 
-**Live demo:** _the link goes here once the Vercel deploy is done_
+**Live demo:** [greedy-adventures-ai-assistant.vercel.app](https://greedy-adventures-ai-assistant.vercel.app)
 
 </div>
 
@@ -271,8 +274,10 @@ Import the repo in Vercel, add the variables above, deploy. No other settings ar
 The chat can run on any site, including greedyadventures.com, with one tag. The chat, its API and its keys stay on this deployment; the host page only gets a button and an iframe.
 
 ```html
-<script src="https://chat.greedyadventures.com/embed.js" defer></script>
+<script src="https://greedy-adventures-ai-assistant.vercel.app/embed.js" defer></script>
 ```
+
+That is the live deployment. The host site's origin must be listed in `EMBED_ALLOWED_ORIGINS` on the deployment, or the browser refuses to show the chat iframe. On a subdomain of your own (for example `chat.greedyadventures.com`), use that host instead.
 
 <div align="center">
 <img src="docs/readme/embed.jpg" alt="A plain test page on another origin with the Ask us chat open, loaded by one script tag" width="90%">

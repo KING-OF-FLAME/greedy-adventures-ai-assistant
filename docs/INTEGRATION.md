@@ -5,8 +5,10 @@ This guide is for the team that runs greedyadventures.com. It covers how to add 
 The short version: deploy this repo once, then add one script tag to the site.
 
 ```html
-<script src="https://chat.greedyadventures.com/embed.js" defer></script>
+<script src="https://greedy-adventures-ai-assistant.vercel.app/embed.js" defer></script>
 ```
+
+That is the current live deployment. Add the site's origin to `EMBED_ALLOWED_ORIGINS` there first (section 5). With your own subdomain (section 3.4), use that host instead.
 
 ---
 

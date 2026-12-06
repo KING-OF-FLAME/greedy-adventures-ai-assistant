@@ -121,3 +121,61 @@ Each original line is copied exactly from the file in [`prompts/`](prompts), fol
 > 13:26 उसको यही बोल लो कि डेमो वीडियो बहुत ही बढ़िया होना चाहिए, जिसमें सब कुछ कवर हो जाए, एडमिन पैनल से लेके वो मेल सर्वर वाला चीज़ में सब कुछ उधर डाउनलोड भी कर सकते हैं, सब कुछ उधर नहीं चाहिए कवर। और कुछ भी मतलब बोरिंग नहीं लगनी चाहिए, ठीक है। गैप वैप नहीं, सब कुछ इंटरेक्टिव होनी चाहिए। तुमने वो वीडियो बनाया बहुत ही अच्छा है, लेकिन वो बीच बीच में रुक रहा है, वो क्या है भाई? मेरे को कंप्लीट दो, 1.5 मिनट में सब कुछ हो जाए कवर, या फिर 2 मिनट में सब कुछ कवर हो जाए एडमिन पैनल के साथ, मेल के साथ, तो बढ़िया लगेगा।
 
 **Translation:** Tell it this: the demo video should be really good and cover everything, from the admin panel to the mail-server part, and that you can download everything there too; all of that should be covered. And nothing should feel boring, okay. No gaps; everything should be interactive. The video you made is very good, but it keeps pausing in between. What is that, brother? Give me a complete one: cover everything in 1.5 minutes, or in 2 minutes with the admin panel and the mail. That would be great.
+
+## 017-keepalive-knowledge-and-rag.md
+
+> 13:33 पता है एक सब कुछ ठीक है, होने दो, वीडियो बनने दो, लेकिन बैकएंड में एक काम कर दो ...
+
+**Translation:** Everything is fine, let it run, let the video get made, but do one job in the backend, okay. Nobody will even notice it. Supabase has a policy that if you don't use it, it shuts down by itself. So add a command that adds a very small piece of data every day automatically, okay. Put some logic in it that does this on its own, so our system never shuts down. That's the smart way.
+
+> 13:34 Admin panel mein daalo
+
+**Translation:** Put it in the admin panel. (His answer about where the mail server settings should go.)
+
+> 13:34 मुझे बताओ कि मैं अभी रिप्लाई करूँ कि नहीं करूँ।
+
+**Translation:** Tell me whether I should reply now or not.
+
+> 13:37 अभी रिप्लाई हो रहा है, ठीक है, काम पे चल लग गया ...
+
+**Translation:** It's replying now, okay, it has started working. Remember the extra data being added every day in Supabase, so it doesn't pause. Also add another command that keeps a record of the data being added and removes that same data every 3 days, so additions and deletions both keep happening and the project stays live.
+
+> 13:38 https://greedy-adventures-ai-assistant.vercel.app
+
+**Translation:** The live link.
+
+> 13:41 यार उसमें तो बेसिक डेटा तो होनी चाहिए ...
+
+**Translation:** Come on, it should at least have basic knowledge. Whatever I ask, it hands straight to a human agent. The chat should have some basic knowledge. We're using an API, so it can answer from there too.
+
+> 13:42 हाँ, हाँ, ये ठीक रहेगा। या फीडबैक इज़ गुड।
+
+**Translation:** Yes, yes, that will work. Yeah, the feedback idea is good.
+
+> 13:43 एडमिन पैनल पे डिटेल्स होनी चाहिए ...
+
+**Translation:** The admin panel should have details: the admin can add details, pricing and so on from the admin panel, okay. And the admin can upload any documents from the admin panel; every time something is uploaded, its data is extracted and the details get added. It should work like that.
+
+> 13:45 मतलब उसी चीज़ों का रैक बना देना ...
+
+**Translation:** I mean, build a RAG out of those things, okay. Or whatever is better than RAG in this stack and holds up well, use that.
+
+> 13:46 मतलब अपने हिसाब से देख लो ...
+
+**Translation:** Decide it your way. I don't have time right now; this has to be done within 1 hour. There's just no time.
+
+> 13:55 Haan, theek karwao
+
+**Translation:** Yes, get it fixed.
+
+> 13:57 वो PDF एंड डॉक्यूमेंट डालने के लिए सब कुछ है ना वहाँ पे अवेलेबल एडमिन पैनल में, जैसा अपना बात हुआ था रैक वाला सीन।
+
+**Translation:** Everything for adding PDFs and documents is available there in the admin panel, right? Like we discussed, the RAG thing.
+
+> 13:57 Samajh gaya, aap tension mat lo. Session ko order de diya hai: ...
+
+**Translation:** Got it, don't worry. I've given the session its order: 1. the fix for how the bot answers, 2. learning loop, 3. packages manager, 4. document upload and search, which is RAG, with Supabase pgvector and OpenAI's cheap embedding model, which fits best in this stack, 5. final video. (The planning chat's reply, sent on as his message.)
+
+> 13:58 वीडियो 2 से 2.5 मिनट तक की भी हो चलेगी, लेकिन मेरे को सब कुछ चाहिए उधर।
+
+**Translation:** The video can be 2 to 2.5 minutes too, but I want everything in it.
