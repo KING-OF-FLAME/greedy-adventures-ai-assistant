@@ -2,10 +2,14 @@
 // Usage: node scripts/demo/record.mjs <out-dir>
 //   app on :3000, a static server on :4000 serving examples/embed-test.html and
 //   scripts/demo/inbox.html, and scripts/demo/smtp-catcher.py writing mails.json there.
+//   EMBED_PAGE overrides the page used for the embed scene (default STAGE/embed-test.html).
+//   The document scene uploads the files in docs/samples.
 import { createRequire } from "node:module"; import fs from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const DIR = (process.argv[2] || "demo-out").replace(/\/?$/, "/"); fs.mkdirSync(DIR, { recursive: true });
 const APP = "http://localhost:3000", STAGE = "http://localhost:4000", PASS = process.env.ADMIN_PASSWORD;
+const EMBED_PAGE = process.env.EMBED_PAGE || STAGE + "/embed-test.html";
+const SAMPLES = new URL("../../docs/samples/", import.meta.url).pathname;
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, acceptDownloads: true, recordVideo: { dir: DIR, size: { width: 1280, height: 800 } } });
 const p = await ctx.newPage(); const t0 = Date.now(); const ev = [];
@@ -29,6 +33,10 @@ scene("first");
 await p.getByRole("button", { name: "Ask us" }).last().click(); await p.waitForTimeout(900);
 await say("It's my first jump. Where should I go?"); await reply();
 await hold(8);
+
+scene("general");
+await say("What does freefall feel like?"); await reply();
+await hold(7);
 
 scene("packages");
 await say("Show me the packages for the Pokhara tandem"); await reply();
@@ -61,16 +69,18 @@ await toLast('[aria-label="Booking request sent"]', "start"); await p.waitForTim
 await hold(6);
 
 scene("handoff");
-await say("What is the age limit?"); await reply();
+await say("Is there parking at the Pokhara dropzone?"); await reply();
 await toLast('[aria-label="Request a call back"]', "center"); await p.waitForTimeout(800);
 const hf = p.getByRole("form", { name: "Request a call back" }).last();
 await hf.getByRole("textbox").pressSequentially("+91 91234 56789", { delay: 35 }); await p.waitForTimeout(300);
 await hf.getByRole("button", { name: "Call me" }).click();
 await wait(() => p.waitForSelector('[aria-label="Call back requested"]'));
-await toLast('[aria-label="Call back requested"]', "center");
+await toLast('[aria-label="Call back requested"]', "center"); await p.waitForTimeout(600);
+await p.getByRole("button", { name: "Not helpful" }).last().click();
+await p.getByText("The team will look").last().waitFor(); await p.waitForTimeout(400);
 await hold(6);
 
-await wait(async () => { await p.goto(STAGE + "/embed-test.html", { waitUntil: "networkidle" }); await p.waitForTimeout(500); });
+await wait(async () => { await p.goto(EMBED_PAGE, { waitUntil: "networkidle" }); await p.waitForTimeout(500); });
 scene("embed");
 await p.waitForTimeout(1200);
 await p.getByRole("button", { name: "Ask us" }).click();
@@ -102,7 +112,7 @@ scene("notify");
 await p.evaluate(() => document.getElementById("csv-pop")?.remove());
 await p.getByRole("heading", { name: "Notifications" }).scrollIntoViewIfNeeded(); await p.mouse.wheel(0, 400); await p.waitForTimeout(800);
 const em = p.locator('input[type="email"]'); await em.fill(""); await em.pressSequentially("team@example.com", { delay: 40 });
-await p.getByRole("button", { name: "Save" }).click();
+await p.getByRole("button", { name: "Save", exact: true }).click();
 await wait(() => p.getByText("Lead emails go to team@example.com").waitFor());
 await p.getByRole("button", { name: /Send test email/ }).click();
 await wait(() => p.getByText("Test email sent").waitFor());
@@ -114,6 +124,48 @@ await p.waitForTimeout(900);
 await p.locator('li[data-subject^="New booking lead"]').first().click(); await p.waitForTimeout(3200);
 await p.locator('li[data-subject^="New call-back"]').first().click(); await p.waitForTimeout(800);
 await hold(6);
+
+await wait(async () => { await p.goto(APP + "/admin#needs-answer", { waitUntil: "networkidle" }); await p.waitForTimeout(500); });
+scene("teach");
+const na = p.locator("section", { has: p.getByRole("heading", { name: /Needs an answer/ }) });
+await na.scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
+await na.locator("textarea").first().pressSequentially("Yes. There is free parking next to the Pokhara dropzone, and hotel pickup in Pokhara valley is included.", { delay: 12 });
+await na.getByRole("button", { name: "Save as approved answer" }).first().click();
+await wait(() => p.locator("summary", { hasText: "parking at the Pokhara" }).waitFor());
+await p.getByRole("heading", { name: /Approved answers/ }).scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+await hold(5);
+
+scene("pkgs");
+const pk = p.locator("section", { has: p.getByRole("heading", { name: "Packages" }) });
+const deluxe = pk.locator("li", { hasText: "Deluxe" }).filter({ hasText: "$750" }).first();
+await deluxe.scrollIntoViewIfNeeded(); await p.waitForTimeout(400);
+await deluxe.locator("summary").click(); await p.waitForTimeout(500);
+await deluxe.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "smooth" })); await p.waitForTimeout(500);
+const price = deluxe.locator('input[name="price"]'); await price.fill(""); await price.pressSequentially("799", { delay: 80 });
+await deluxe.getByRole("button", { name: "Save package" }).click();
+await wait(() => p.getByText("Saved Deluxe").waitFor());
+await hold(5);
+
+scene("docs");
+const ds = p.locator("section", { has: p.getByRole("heading", { name: /^Documents/ }) });
+await ds.scrollIntoViewIfNeeded(); await p.waitForTimeout(600);
+await p.setInputFiles("#doc-upload", [SAMPLES + "pokhara-jump-day-guide.pdf", SAMPLES + "pattaya-guest-notes.docx"]);
+await wait(() => p.waitForFunction(() => { const li = [...document.querySelectorAll("ul[aria-live] li")]; return li.length === 2 && li.every((l) => /indexed/.test(l.textContent)); }, null, { timeout: 180000 }));
+await p.waitForTimeout(1500);
+await ds.locator("summary", { hasText: "Suggested answers" }).click(); await p.waitForTimeout(400);
+await ds.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 40, behavior: "smooth" })); await p.waitForTimeout(800);
+await hold(6);
+
+await wait(async () => { await p.goto(APP, { waitUntil: "networkidle" }); await p.waitForTimeout(500); });
+scene("after");
+await p.getByRole("button", { name: "Ask us" }).last().click(); await p.waitForTimeout(700);
+await say("Is there parking at the Pokhara dropzone, and how much is the Deluxe jump there?"); await reply();
+await hold(7);
+
+scene("rag");
+await say("Can I wear sandals for the Pokhara jump?"); await reply();
+await p.getByText(/^Source:/).last().waitFor({ timeout: 5000 }).catch(() => {});
+await hold(7);
 
 await wait(async () => { await p.goto(APP, { waitUntil: "networkidle" }); await p.waitForTimeout(600); });
 scene("outro");

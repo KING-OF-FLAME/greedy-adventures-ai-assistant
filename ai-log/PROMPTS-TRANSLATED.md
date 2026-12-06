@@ -179,3 +179,21 @@ Each original line is copied exactly from the file in [`prompts/`](prompts), fol
 > 13:58 वीडियो 2 से 2.5 मिनट तक की भी हो चलेगी, लेकिन मेरे को सब कुछ चाहिए उधर।
 
 **Translation:** The video can be 2 to 2.5 minutes too, but I want everything in it.
+
+## 018-delete-package-embed-origins-and-tech-section.md
+
+> Delete package button bhi add kr diyo.
+
+**Translation:** Add a Delete package button too.
+
+> Haan, session khud kare
+
+**Translation:** Yes, the session should do it itself. (Answer to: should the session set `EMBED_ALLOWED_ORIGINS` in Vercel through the connector?)
+
+> ओके बढ़िया है। एक काम करो, उसको वीडियो में ऐड करने के लिए ...
+
+**Translation:** OK, great. One thing to add to the video: in the tutorial being made, also explain the architecture, the flow and the tech stack, so it covers all the technical side at the end.
+
+> और कंप्लीट वीडियो रेडी कर दे। ...
+
+**Translation:** And get the complete video ready. Keep it at least 2 to 2.5 minutes and 3 minutes at most, no longer than that. I don't want it boring.

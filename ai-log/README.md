@@ -40,6 +40,7 @@ Everything that steered this build, in the order it happened. The brief asks for
 | [`015-lead-email-notifications.md`](prompts/015-lead-email-notifications.md) | Email the team for every new lead. The receiving address is set in `/admin`, and mail goes over plain SMTP with nodemailer. Yash imports the repo on Vercel himself. |
 | [`016-merge-test-email-and-longer-demo.md`](prompts/016-merge-test-email-and-longer-demo.md) | Merge to main for the Vercel import. Test the lead email with his own address. A new 1.5 to 2 minute demo with no pauses, covering the admin panel and the email. |
 | [`017-keepalive-knowledge-and-rag.md`](prompts/017-keepalive-knowledge-and-rag.md) | Daily keep-alive so Supabase never pauses. Mail server settings in `/admin`. Answer general questions. Feedback, approved answers, packages and document upload with RAG in `/admin`, within an hour. A final 2 to 2.5 minute video with everything. |
+| [`018-delete-package-embed-origins-and-tech-section.md`](prompts/018-delete-package-embed-origins-and-tech-section.md) | A Delete package button. The session sets the embed origins in Vercel itself. The final video ends with the architecture, flow and tech stack, 2 to 3 minutes and never longer. |
 
 ## The rest of this folder
 

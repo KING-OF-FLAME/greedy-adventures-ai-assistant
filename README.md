@@ -38,9 +38,9 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 ## Demo
 
 <div align="center">
-<a href="docs/demo/demo.mp4"><img src="docs/demo/poster.jpg" alt="Demo video: a 90-second walkthrough of the chat, booking, call back, embed, admin page and lead email" width="80%"></a>
+<a href="docs/demo/demo.mp4"><img src="docs/demo/poster.jpg" alt="Demo video: a 2 minute 45 second walkthrough of the chat, booking, call back, embed, admin page, lead email, teaching the assistant, document search and the architecture" width="80%"></a>
 <br>
-<sub><b><a href="docs/demo/demo.mp4">Watch the 90-second demo</a></b> (MP4, voiceover and captions): chat, booking, call back, embed, admin page and lead email. Script and captions: <a href="docs/demo">docs/demo</a>.</sub>
+<sub><b><a href="docs/demo/demo.mp4">Watch the 2:45 demo</a></b> (MP4, voiceover and captions): chat, booking, call back, embed, admin page, lead email, teaching it answers and prices, document search with sources, and a closing look at the architecture and stack. Script and captions: <a href="docs/demo">docs/demo</a>.</sub>
 </div>
 
 <br>
@@ -91,6 +91,46 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 ---
 
 ## How it works
+
+### System
+
+```mermaid
+flowchart LR
+  subgraph Client
+    H[Homepage chat]
+    EW[Embed widget<br/>one script tag, any site]
+  end
+  subgraph Vercel["Next.js on Vercel"]
+    API["/api/chat<br/>AI SDK streamText"]
+    BK["/api/bookings<br/>/api/callbacks<br/>/api/feedback"]
+    ADM["/admin<br/>password, CSV, teach, upload"]
+    CRON["/api/keepalive<br/>daily cron"]
+  end
+  subgraph Grounding
+    PK[Package catalog<br/>site-data.json + edits]
+    FQ[Approved answers]
+    RAG[Hybrid document search<br/>pgvector + full text]
+  end
+  LLM[OpenAI gpt-4.1-mini<br/>provider from env]
+  SB[(Supabase Postgres<br/>bookings, callbacks, feedback,<br/>faqs, catalog_packages,<br/>documents, doc_chunks,<br/>keepalive_log)]
+  STO[(Supabase Storage<br/>original documents)]
+  MAIL[Lead email<br/>SMTP]
+
+  H & EW -->|messages| API
+  API <--> LLM
+  API --> PK & FQ & RAG
+  API -->|tool parts| Cards[Cards in the chat]
+  Cards -->|Confirm pressed| BK
+  BK --> SB
+  BK --> MAIL
+  ADM --> SB & STO
+  FQ & PK & RAG --- SB
+  CRON --> SB
+```
+
+The same picture closes the [demo video](docs/demo/demo.mp4). Stack: Next.js 16 (App Router) and TypeScript, Tailwind, Vercel AI SDK, OpenAI (`gpt-4.1-mini` for chat, `text-embedding-3-small` for documents), Supabase Postgres with pgvector and Storage, Vercel hosting and cron.
+
+### Chat request
 
 ```mermaid
 flowchart LR

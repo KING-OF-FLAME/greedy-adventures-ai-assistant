@@ -10,40 +10,59 @@ Style: CapTop,Inter,30,&H00FFFFFF,&H00FFFFFF,&H00111111,&H00111111,-1,0,0,0,100,
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.15,0:00:03.06,Cap,,0,0,0,,This is a working copy of the Greedy Adventures homepage,
-Dialogue: 0,0:00:03.08,0:00:05.07,Cap,,0,0,0,,with a booking assistant built in.
-Dialogue: 0,0:00:05.33,0:00:07.83,Cap,,0,0,0,,Every answer comes from the site's own data.
-Dialogue: 0,0:00:08.83,0:00:11.41,Cap,,0,0,0,,A first-time skydiver asks where to start.
-Dialogue: 0,0:00:11.76,0:00:13.99,Cap,,0,0,0,,The assistant suggests tandem jumps first,
-Dialogue: 0,0:00:14.01,0:00:16.57,Cap,,0,0,0,,with the real price from each package page.
-Dialogue: 0,0:00:17.57,0:00:20.41,Cap,,0,0,0,,Asking for the Pokhara packages brings up cards:
-Dialogue: 0,0:00:20.56,0:00:22.81,Cap,,0,0,0,,what's included, and the price per person,
-Dialogue: 0,0:00:22.83,0:00:24.54,Cap,,0,0,0,,in the site's own currency.
-Dialogue: 0,0:00:25.54,0:00:26.68,Cap,,0,0,0,,Want to see it first?
-Dialogue: 0,0:00:26.95,0:00:28.50,Cap,,0,0,0,,Photos and videos from the site
-Dialogue: 0,0:00:28.52,0:00:30.14,Cap,,0,0,0,,open right inside the chat.
-Dialogue: 0,0:00:31.75,0:00:33.82,Cap,,0,0,0,,Book this opens a booking card.
-Dialogue: 0,0:00:34.08,0:00:35.96,Cap,,0,0,0,,Pick a date and the number of people,
-Dialogue: 0,0:00:35.98,0:00:38.17,Cap,,0,0,0,,then add a name and a WhatsApp number.
-Dialogue: 0,0:00:38.33,0:00:39.57,Cap,,0,0,0,,Nothing is saved yet.
-Dialogue: 0,0:00:40.55,0:00:43.07,Cap,,0,0,0,,Only when they press Confirm is the request stored,
-Dialogue: 0,0:00:43.09,0:00:44.54,Cap,,0,0,0,,with a reference number.
-Dialogue: 0,0:00:45.54,0:00:48.29,Cap,,0,0,0,,When the site has no answer, like the age limit,
-Dialogue: 0,0:00:48.44,0:00:50.07,Cap,,0,0,0,,the assistant says so honestly,
-Dialogue: 0,0:00:50.09,0:00:51.57,Cap,,0,0,0,,and offers a call back.
-Dialogue: 0,0:00:51.87,0:00:53.99,Cap,,0,0,0,,Leave a number, and it's saved for the team.
-Dialogue: 0,0:00:54.99,0:00:56.99,Cap,,0,0,0,,On any other website, one script tag
-Dialogue: 0,0:00:57.01,0:00:59.79,Cap,,0,0,0,,adds the same assistant as a floating button.
-Dialogue: 0,0:01:00.79,0:01:03.40,Cap,,0,0,0,,The team signs in to a private admin page.
-Dialogue: 0,0:01:03.64,0:01:06.62,Cap,,0,0,0,,Booking requests and call backs are listed newest first,
-Dialogue: 0,0:01:06.64,0:01:08.50,Cap,,0,0,0,,with WhatsApp and phone links,
-Dialogue: 0,0:01:08.61,0:01:11.04,Cap,,0,0,0,,and each table downloads as a spreadsheet.
-Dialogue: 0,0:01:11.29,0:01:13.23,CapTop,,0,0,0,,Under Notifications, the team sets
-Dialogue: 0,0:01:13.25,0:01:15.08,CapTop,,0,0,0,,one email address for new leads,
-Dialogue: 0,0:01:15.10,0:01:16.85,CapTop,,0,0,0,,and can send a test email.
-Dialogue: 0,0:01:17.10,0:01:19.47,Cap,,0,0,0,,From then on, every booking and call back
-Dialogue: 0,0:01:19.49,0:01:21.81,Cap,,0,0,0,,also lands in that inbox within seconds,
-Dialogue: 0,0:01:21.83,0:01:22.98,Cap,,0,0,0,,with the key details
-Dialogue: 0,0:01:22.99,0:01:25.23,Cap,,0,0,0,,and a link back to the admin page.
-Dialogue: 0,0:01:26.23,0:01:29.23,Cap,,0,0,0,,Grounded answers, nothing saved without Confirm,
-Dialogue: 0,0:01:29.25,0:01:31.51,Cap,,0,0,0,,and every lead reaches the team.
+Dialogue: 0,0:00:00.15,0:00:03.09,Cap,,0,0,0,,This is a working copy of the Greedy Adventures homepage,
+Dialogue: 0,0:00:03.11,0:00:05.34,Cap,,0,0,0,,with an AI booking assistant built in.
+Dialogue: 0,0:00:06.37,0:00:08.82,Cap,,0,0,0,,A first-time skydiver asks where to start.
+Dialogue: 0,0:00:09.08,0:00:10.70,Cap,,0,0,0,,It suggests tandem jumps first,
+Dialogue: 0,0:00:10.72,0:00:13.25,Cap,,0,0,0,,with the real price from each package page.
+Dialogue: 0,0:00:14.25,0:00:16.43,Cap,,0,0,0,,General questions get a real answer too,
+Dialogue: 0,0:00:16.45,0:00:18.84,Cap,,0,0,0,,like what freefall actually feels like.
+Dialogue: 0,0:00:19.84,0:00:21.56,Cap,,0,0,0,,Package cards show what's included,
+Dialogue: 0,0:00:21.58,0:00:24.46,Cap,,0,0,0,,and the price per person, in the site's own currency.
+Dialogue: 0,0:00:25.51,0:00:27.04,Cap,,0,0,0,,Photos and videos from the site
+Dialogue: 0,0:00:27.06,0:00:28.65,Cap,,0,0,0,,open right inside the chat.
+Dialogue: 0,0:00:31.73,0:00:33.53,Cap,,0,0,0,,Book this opens a booking card.
+Dialogue: 0,0:00:33.81,0:00:35.62,Cap,,0,0,0,,Pick a date and the number of people,
+Dialogue: 0,0:00:35.64,0:00:37.77,Cap,,0,0,0,,then add a name and a WhatsApp number.
+Dialogue: 0,0:00:37.99,0:00:39.25,Cap,,0,0,0,,Nothing is saved yet.
+Dialogue: 0,0:00:40.25,0:00:42.65,Cap,,0,0,0,,Only when they press Confirm is the request stored,
+Dialogue: 0,0:00:42.67,0:00:44.07,Cap,,0,0,0,,with a reference number.
+Dialogue: 0,0:00:45.07,0:00:48.03,Cap,,0,0,0,,When the site has no answer, like parking at the dropzone,
+Dialogue: 0,0:00:48.05,0:00:50.66,Cap,,0,0,0,,the assistant says so, and offers a call back.
+Dialogue: 0,0:00:50.97,0:00:53.87,Cap,,0,0,0,,The customer can also mark the answer as not helpful.
+Dialogue: 0,0:00:54.87,0:00:56.85,Cap,,0,0,0,,On any other website, one script tag
+Dialogue: 0,0:00:56.87,0:00:59.62,Cap,,0,0,0,,adds the same assistant as a floating button.
+Dialogue: 0,0:01:00.62,0:01:03.17,Cap,,0,0,0,,The team signs in to a private admin page.
+Dialogue: 0,0:01:03.41,0:01:06.24,Cap,,0,0,0,,Booking requests and call backs are listed newest first,
+Dialogue: 0,0:01:06.26,0:01:08.66,Cap,,0,0,0,,and each table downloads as a spreadsheet.
+Dialogue: 0,0:01:09.66,0:01:12.63,CapTop,,0,0,0,,Under Notifications, the team sets one email address,
+Dialogue: 0,0:01:12.65,0:01:14.37,CapTop,,0,0,0,,and can send a test email.
+Dialogue: 0,0:01:15.37,0:01:18.96,Cap,,0,0,0,,From then on, every new lead lands in that inbox within seconds,
+Dialogue: 0,0:01:18.98,0:01:22.33,Cap,,0,0,0,,with the key details and a link back to the admin page.
+Dialogue: 0,0:01:23.33,0:01:25.28,Cap,,0,0,0,,Questions the assistant couldn't answer
+Dialogue: 0,0:01:25.30,0:01:26.92,Cap,,0,0,0,,wait under Needs an answer.
+Dialogue: 0,0:01:27.24,0:01:28.44,Cap,,0,0,0,,Write the right answer once,
+Dialogue: 0,0:01:28.46,0:01:30.32,Cap,,0,0,0,,and it's used from the next question.
+Dialogue: 0,0:01:31.32,0:01:33.23,Cap,,0,0,0,,Packages can be edited here too.
+Dialogue: 0,0:01:33.52,0:01:37.36,Cap,,0,0,0,,Pokhara Deluxe goes from $750 to $799.
+Dialogue: 0,0:01:38.21,0:01:41.22,Cap,,0,0,0,,The team can also upload guides and policies,
+Dialogue: 0,0:01:41.24,0:01:43.30,Cap,,0,0,0,,as PDF, Word or text files.
+Dialogue: 0,0:01:43.60,0:01:45.18,Cap,,0,0,0,,Each one is indexed for search,
+Dialogue: 0,0:01:45.20,0:01:47.87,Cap,,0,0,0,,and suggested answers are drafted for approval.
+Dialogue: 0,0:01:48.79,0:01:51.21,Cap,,0,0,0,,Back in the chat, the parking question now gets
+Dialogue: 0,0:01:51.23,0:01:53.40,Cap,,0,0,0,,the team's answer, and the new price.
+Dialogue: 0,0:01:54.50,0:01:57.56,Cap,,0,0,0,,And a question only the uploaded guide covers is answered from it,
+Dialogue: 0,0:01:57.58,0:01:59.36,Cap,,0,0,0,,with the source shown underneath.
+Dialogue: 0,0:02:00.36,0:02:02.03,Cap,,0,0,0,,Grounded answers, nothing saved without Confirm,
+Dialogue: 0,0:02:02.05,0:02:03.32,Cap,,0,0,0,,and a team that can teach it.
+Dialogue: 0,0:02:04.67,0:02:09.34,Cap,,0,0,0,,The page, or the widget on any site, sends each message
+Dialogue: 0,0:02:09.36,0:02:11.98,Cap,,0,0,0,,to one Next.js route on Vercel,
+Dialogue: 0,0:02:11.99,0:02:16.76,Cap,,0,0,0,,where the AI SDK streams the reply from GPT-4.1 mini.
+Dialogue: 0,0:02:17.95,0:02:21.25,Cap,,0,0,0,,Every answer is grounded first: the package catalog,
+Dialogue: 0,0:02:21.27,0:02:23.04,Cap,,0,0,0,,the team's approved answers,
+Dialogue: 0,0:02:23.06,0:02:25.92,Cap,,0,0,0,,and hybrid document search with pgvector.
+Dialogue: 0,0:02:26.27,0:02:30.14,Cap,,0,0,0,,Bookings, call backs, feedback and documents live in Supabase,
+Dialogue: 0,0:02:30.16,0:02:32.20,Cap,,0,0,0,,with the admin panel, lead emails
+Dialogue: 0,0:02:32.22,0:02:34.60,Cap,,0,0,0,,and a daily keep-alive job on top.
+Dialogue: 0,0:02:35.39,0:02:39.06,Cap,,0,0,0,,Built with Next.js, TypeScript, Tailwind,
+Dialogue: 0,0:02:39.08,0:02:42.92,Cap,,0,0,0,,the AI SDK, OpenAI, Supabase and Vercel.
