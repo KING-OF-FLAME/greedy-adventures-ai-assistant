@@ -5,6 +5,7 @@
 # step happens on screen; captions come from docs/demo/captions.ass.
 set -euo pipefail
 RAW=$1; VO=$2; OUT=${3:-docs/demo/demo.mp4}
+DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$RAW")
 # audio_start audio_end video_at (seconds)
 SEGS="0 8.10 1.0
 8.12 16.06 11.0
@@ -18,7 +19,7 @@ while read -r a b v; do
   F="$F[1:a]atrim=$a:$b,asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st=$fo:d=0.04,adelay=$d|$d[s$i];"
   M="$M[s$i]"; i=$((i+1))
 done <<< "$SEGS"
-F="$F${M}amix=inputs=$i:normalize=0,apad[aout];[0:v]ass=docs/demo/captions.ass,fade=t=out:st=62:d=1[vout]"
-ffmpeg -loglevel error -y -i "$RAW" -i "$VO" -filter_complex "$F" -map "[vout]" -map "[aout]" -shortest \
+F="$F${M}amix=inputs=$i:normalize=0,apad=whole_dur=$DUR[aout];[0:v]ass=docs/demo/captions.ass,fade=t=out:st=62:d=1[vout]"
+ffmpeg -loglevel error -y -i "$RAW" -i "$VO" -filter_complex "$F" -map "[vout]" -map "[aout]" -t "$DUR" \
   -c:v libx264 -preset slow -crf 22 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart "$OUT"
 echo "wrote $OUT"

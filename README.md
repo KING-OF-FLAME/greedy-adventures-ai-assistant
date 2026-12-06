@@ -34,6 +34,14 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 
 ## Demo
 
+<div align="center">
+<a href="docs/demo/demo.mp4"><img src="docs/demo/poster.jpg" alt="Demo video: one minute walkthrough of the chat, from first question to booking and call back" width="80%"></a>
+<br>
+<sub><b><a href="docs/demo/demo.mp4">Watch the 1-minute demo</a></b> (MP4, voiceover and captions). Script and captions: <a href="docs/demo">docs/demo</a>.</sub>
+</div>
+
+<br>
+
 <table>
 <tr>
 <td align="center" width="33%"><img src="docs/readme/clip-first.gif" alt="A first-timer asks where to go and gets tandem cards with prices" width="100%"><br><sub><b>First jump</b><br>tandem options first, real prices</sub></td>

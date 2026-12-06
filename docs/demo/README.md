@@ -1,9 +1,10 @@
 # Demo video
 
-A 63-second walkthrough of the real app (gpt-4.1-mini, Supabase), with a voiceover made in ElevenLabs and burned-in captions.
+[`demo.mp4`](demo.mp4) is a 64-second walkthrough of the real app (gpt-4.1-mini, Supabase), with a voiceover made in ElevenLabs and burned-in captions.
 
 | File | What it is |
 |---|---|
+| `demo.mp4` | The video, 1280x800, H.264 and AAC |
 | `captions.srt` | Captions as a sidecar file, timed to the video |
 | `captions.ass` | The same captions, styled for burning in |
 | `../../scripts/demo/record.mjs` | Playwright script that records the flow and logs when each step happens |
