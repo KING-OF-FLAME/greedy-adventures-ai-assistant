@@ -1,19 +1,34 @@
 import nodemailer from "nodemailer";
 import { getSetting } from "@/lib/bookings/repo";
+import { open } from "@/lib/secret/box";
 import type { Booking } from "@/lib/bookings/schema";
 import { getExperience, getPackage } from "@/lib/data";
 import { formatDate, formatTotal } from "@/lib/format";
 
 // Lead emails over plain SMTP (any provider: Gmail with an app password,
-// Zoho, Outlook, the company's own mail server). Settings come from env vars;
-// the address that receives them is set by the team in /admin. Sending never
-// throws: a lead is already saved when this runs, and a mail problem must not
-// break the chat. Email clients ignore stylesheets, so the colours below are
-// inline copies of the tokens in src/app/globals.css.
+// Zoho, Outlook, the company's own mail server). The mail server is set in
+// /admin (stored in the settings table, password encrypted) or, as a fallback,
+// in the SMTP_* env vars. The address that receives them is also set in /admin.
+// Sending never throws: a lead is already saved when this runs, and a mail
+// problem must not break the chat. Email clients ignore stylesheets, so the
+// colours below are inline copies of the tokens in src/app/globals.css.
 
 type Smtp = { host: string; port: number; user?: string; pass?: string; from: string };
 
-function smtp(): Smtp | null {
+/** The SMTP settings saved in /admin, as stored (password still sealed). */
+export type StoredSmtp = { host: string; port: number; user?: string; passSealed?: string; from?: string };
+
+export async function storedSmtp(): Promise<StoredSmtp | null> {
+  try {
+    const raw = await getSetting("smtp");
+    return raw ? (JSON.parse(raw) as StoredSmtp) : null;
+  } catch (e) {
+    console.error("smtp settings read failed", e);
+    return null;
+  }
+}
+
+function envSmtp(): Smtp | null {
   const host = process.env.SMTP_HOST;
   const from = process.env.MAIL_FROM || process.env.SMTP_USER;
   if (!host || !from) return null;
@@ -26,7 +41,16 @@ function smtp(): Smtp | null {
   };
 }
 
-export const mailConfigured = () => smtp() !== null;
+/** Settings from /admin first, then the env vars. */
+export async function smtpSettings(): Promise<(Smtp & { source: "admin" | "env" }) | null> {
+  const s = await storedSmtp();
+  const from = s?.from || s?.user;
+  if (s?.host && from) {
+    return { host: s.host, port: s.port || 587, user: s.user, pass: s.passSealed ? (open(s.passSealed) ?? undefined) : undefined, from, source: "admin" };
+  }
+  const env = envSmtp();
+  return env ? { ...env, source: "env" } : null;
+}
 
 export type Lead = {
   subject: string;
@@ -71,7 +95,7 @@ function render(lead: Lead) {
 
 /** Emails the address set in /admin. Returns what happened, for logs and the admin test button. */
 export async function sendLeadEmail(lead: Lead, to?: string): Promise<"sent" | "skipped" | "failed"> {
-  const cfg = smtp();
+  const cfg = await smtpSettings();
   if (!cfg) {
     console.info(`lead email skipped (SMTP not configured): ${lead.subject}`);
     return "skipped";

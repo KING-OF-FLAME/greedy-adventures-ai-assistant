@@ -5,10 +5,10 @@ import { adminEnabled, isAdmin } from "@/lib/admin/auth";
 import { bookingView, callbackView, formatReceived } from "@/lib/admin/rows";
 import { getSetting, listRows, type StoredBooking, type StoredCallback } from "@/lib/bookings/repo";
 import { formatDate } from "@/lib/format";
-import { mailConfigured } from "@/lib/notify/mail";
+import { smtpSettings, storedSmtp } from "@/lib/notify/mail";
 import { logout } from "./actions";
 import { LoginForm } from "./LoginForm";
-import { NotifySettings } from "./NotifySettings";
+import { NotifySettings, type SmtpView } from "./NotifySettings";
 
 export const metadata: Metadata = {
   title: "Requests | Greedy Adventures",
@@ -47,12 +47,26 @@ async function AdminBody() {
   let bookings: StoredBooking[];
   let callbacks: StoredCallback[];
   let notifyEmail: string | null;
+  let smtp: SmtpView;
   try {
-    [bookings, callbacks, notifyEmail] = await Promise.all([
+    const [b, c, n, stored, active] = await Promise.all([
       listRows<StoredBooking>("bookings"),
       listRows<StoredCallback>("callback_requests"),
       getSetting("notify_email"),
+      storedSmtp(),
+      smtpSettings(),
     ]);
+    [bookings, callbacks, notifyEmail] = [b, c, n];
+    // The password is never sent to the browser, only whether one is saved.
+    smtp = {
+      host: stored?.host ?? "",
+      port: stored?.port ?? 0,
+      user: stored?.user ?? "",
+      from: stored?.from ?? "",
+      hasPassword: Boolean(stored?.passSealed),
+      source: active?.source ?? null,
+      sender: active?.from ?? null,
+    };
   } catch (e) {
     console.error("admin read failed", e);
     return <Note>Could not read the requests. Check SUPABASE_URL and SUPABASE_SECRET_KEY.</Note>;
@@ -131,11 +145,7 @@ async function AdminBody() {
         <p className="mt-2 text-[14px] text-muted">
           Each new booking request and call back is also emailed here, with a link back to this page.
         </p>
-        <NotifySettings
-          email={notifyEmail ?? ""}
-          smtpReady={mailConfigured()}
-          from={process.env.MAIL_FROM || process.env.SMTP_USER || null}
-        />
+        <NotifySettings email={notifyEmail ?? ""} smtp={smtp} />
       </section>
     </>
   );

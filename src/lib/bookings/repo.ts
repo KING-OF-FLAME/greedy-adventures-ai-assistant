@@ -25,7 +25,7 @@ type BookingRow = {
 
 export class StorageNotConfigured extends Error {}
 
-function supabase() {
+export function supabase() {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
   const key = process.env.SUPABASE_SECRET_KEY;
   return url && key ? { url, key } : null;
@@ -126,7 +126,7 @@ export async function listRows<T extends { created_at: string }>(table: Table, l
 }
 
 // Settings edited from /admin (one row per key).
-export type SettingKey = "notify_email";
+export type SettingKey = "notify_email" | "smtp";
 
 export async function getSetting(key: SettingKey): Promise<string | null> {
   const sb = supabase();

@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { ADMIN_COOKIE, SESSION_HOURS, checkPassword, isAdmin, sessionValue } from "@/lib/admin/auth";
 import { setSetting } from "@/lib/bookings/repo";
-import { sendLeadEmail } from "@/lib/notify/mail";
+import { sendLeadEmail, storedSmtp, type StoredSmtp } from "@/lib/notify/mail";
+import { seal } from "@/lib/secret/box";
 
 export type LoginState = { error?: string };
 
@@ -47,6 +48,42 @@ export async function saveNotifyEmail(_: NotifyState, form: FormData): Promise<N
   }
   revalidatePath("/admin");
   return { ok: raw ? `Lead emails go to ${raw}.` : "Lead emails are off." };
+}
+
+/** Saves the mail server used to send lead emails. A blank password keeps the saved one. */
+export async function saveSmtp(_: NotifyState, form: FormData): Promise<NotifyState> {
+  if (!(await isAdmin())) return { error: "Sign in again." };
+  const get = (k: string) => String(form.get(k) ?? "").trim();
+  const host = get("host");
+  if (!host) {
+    try {
+      await setSetting("smtp", null);
+    } catch (e) {
+      console.error("smtp settings clear failed", e);
+      return { error: "Could not save. Check the database settings." };
+    }
+    revalidatePath("/admin");
+    return { ok: "Mail server removed. The environment settings are used if present." };
+  }
+  if (!/^[a-z0-9.-]+$/i.test(host)) return { error: "Enter a host name, for example smtp.gmail.com." };
+  const port = Number(get("port") || 587);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return { error: "Enter a port number, usually 465 or 587." };
+  const user = get("user");
+  const from = get("from") || user;
+  if (!from) return { error: "Enter a sender address or a username." };
+  if (from.length > 200 || user.length > 200) return { error: "That is too long." };
+  const pass = String(form.get("pass") ?? "");
+  const current = await storedSmtp();
+  const passSealed = pass ? seal(pass) : current?.passSealed;
+  const value: StoredSmtp = { host, port, user: user || undefined, from, passSealed };
+  try {
+    await setSetting("smtp", JSON.stringify(value));
+  } catch (e) {
+    console.error("smtp settings save failed", e);
+    return { error: "Could not save. Check the database settings." };
+  }
+  revalidatePath("/admin");
+  return { ok: `Mail server saved: ${host}:${port}.` };
 }
 
 export async function sendTestEmail(): Promise<NotifyState> {

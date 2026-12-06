@@ -65,7 +65,7 @@ Options A and B use the same deployment and settings. The rest of this guide fol
 ### 3.1 Create the database (once)
 
 1. Create a Supabase project (the free plan is enough to start).
-2. In **SQL Editor**, run [`supabase/migrations/0001_bookings.sql`](../supabase/migrations/0001_bookings.sql), then [`0002_callback_requests.sql`](../supabase/migrations/0002_callback_requests.sql), then [`0003_settings.sql`](../supabase/migrations/0003_settings.sql).
+2. In **SQL Editor**, run every file in [`supabase/migrations`](../supabase/migrations) in order (0001, 0002, and so on).
 3. In **Project Settings > API Keys**, copy the project URL and the **secret** key (`sb_secret_...`). Do not use the publishable key: row level security blocks it from inserting, by design.
 
 ### 3.2 Get a model key
@@ -126,18 +126,18 @@ The team can get an email for every new booking request and call back, so nobody
 1. Pick a mail account to send from. A Gmail account works:
    1. In the Google account, turn on **2-Step Verification**.
    2. Open [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), create an app password named "Greedy chat" and copy the 16 letters.
-2. In Vercel, add these environment variables and redeploy:
+2. Open `/admin`, scroll to **Notifications** and open **Mail server**. Enter:
 
-   | Name | Gmail value |
+   | Field | Gmail value |
    |---|---|
-   | `SMTP_HOST` | `smtp.gmail.com` |
-   | `SMTP_PORT` | `465` |
-   | `SMTP_USER` | the Gmail address |
-   | `SMTP_PASS` | the 16-letter app password |
-   | `MAIL_FROM` | `Greedy Adventures <the Gmail address>` |
+   | Host | `smtp.gmail.com` |
+   | Port | `465` |
+   | Username | the Gmail address |
+   | Password | the 16-letter app password |
+   | Send as | `Greedy Adventures <the Gmail address>` |
 
-   Any other SMTP mailbox (Google Workspace, Zoho, Brevo, the domain host's mail) works with its own host, port, user and password.
-3. Open `/admin`, scroll to **Notifications**, enter the address that should receive leads and press **Save**. It can be a different address from the sender, for example a shared team inbox.
+   Press **Save mail server**. The password is stored encrypted and is never shown again. Any other SMTP mailbox (Google Workspace, Zoho, Brevo, the domain host's mail) works with its own values. The `SMTP_*` environment variables still work as a fallback.
+3. Above it, enter the address that should receive leads and press **Save**. It can be a different address from the sender, for example a shared team inbox.
 4. Press **Send test email** and check that inbox, including spam.
 
 Booking emails have the subject `New booking lead: <jump>` and list the reference, jump, date, people, total, name and WhatsApp number. Call-back emails have the subject `New call-back request` with the phone number and topic. Both link to `/admin`. If the mail settings are missing or wrong, requests are still saved; only the email is skipped, and the Vercel logs say so.
@@ -183,10 +183,12 @@ Set these in Vercel under **Project > Settings > Environment Variables**, for th
 | `SUPABASE_SECRET_KEY` | yes | `sb_secret_...` | Server only. Never the publishable key. |
 | `EMBED_ALLOWED_ORIGINS` | for the embed | `https://greedyadventures.com https://www.greedyadventures.com` | Space-separated. Read at build time. |
 | `ADMIN_PASSWORD` | for `/admin` | a long random phrase | 8+ characters. Empty keeps the admin page closed. |
-| `SMTP_HOST` | for lead emails | `smtp.gmail.com` | Mail server |
-| `SMTP_PORT` | for lead emails | `465` | 465 (TLS) or 587 (STARTTLS). Default 587. |
-| `SMTP_USER` | for lead emails | `leads@example.com` | Mail account login |
-| `SMTP_PASS` | for lead emails | | Server only. For Gmail, an app password, not the account password. |
+| `CRON_SECRET` | yes | a long random string | Protects the daily Supabase keep-alive (`/api/keepalive`, scheduled in `vercel.json`). |
+| `SETTINGS_SECRET` | no | a long random string | Encrypts the SMTP password saved in `/admin`. Defaults to `ADMIN_PASSWORD`. |
+| `SMTP_HOST` | no | `smtp.gmail.com` | Fallback only; normally set in `/admin` |
+| `SMTP_PORT` | no | `465` | 465 (TLS) or 587 (STARTTLS). Default 587. |
+| `SMTP_USER` | no | `leads@example.com` | Mail account login |
+| `SMTP_PASS` | no | | Server only. For Gmail, an app password, not the account password. |
 | `MAIL_FROM` | no | `Greedy Adventures <leads@example.com>` | Sender name and address. Defaults to `SMTP_USER`. |
 | `SITE_URL` | no | `https://chat.greedyadventures.com` | Used for the `/admin` link in emails. Defaults to the Vercel production URL. |
 

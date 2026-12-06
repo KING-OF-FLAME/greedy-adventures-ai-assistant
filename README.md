@@ -160,9 +160,11 @@ Without Supabase settings, `npm run dev` saves bookings to a JSON file in the OS
 | `BOOKINGS_FILE` | no | path of the local JSON store |
 | `EMBED_ALLOWED_ORIGINS` | for the embed | sites allowed to show the chat in an iframe, space-separated |
 | `ADMIN_PASSWORD` | for `/admin` | password for the requests page, 8+ characters. Empty keeps it closed. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | for lead emails | any SMTP server. Port 465 uses TLS from the start, 587 uses STARTTLS. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | no | fallback mail server for lead emails. Normally the mail server is set in `/admin` instead. |
 | `MAIL_FROM` | no | sender shown on lead emails, e.g. `Greedy Adventures <leads@example.com>`. Defaults to `SMTP_USER`. |
 | `SITE_URL` | no | public address used for the `/admin` link in emails. On Vercel the production URL is used. |
+| `CRON_SECRET` | for the keep-alive | any long random string. Vercel Cron sends it to `/api/keepalive`. |
+| `SETTINGS_SECRET` | no | key for encrypting the SMTP password saved in `/admin`. Defaults to `ADMIN_PASSWORD`. |
 
 Keys live only in `.env.local` and in Vercel's environment variables. `.env*` files are git-ignored except `.env.example`.
 
@@ -178,20 +180,24 @@ The password is checked on the server and only an HMAC of it is kept, in an http
 
 ### Lead emails
 
-Each new booking request and call back can also be emailed to the team. At the bottom of `/admin`, under **Notifications**, enter the address that should receive them and press **Save**; **Send test email** checks the mail settings. The address is stored in a `settings` table in Supabase, server side only.
+Each new booking request and call back can also be emailed to the team. At the bottom of `/admin`, under **Notifications**, enter the address that should receive them and press **Save**. Under **Mail server**, enter the SMTP host, port, username, password and sender, then **Send test email** to check. Nothing about mail has to be set in Vercel: the password is stored encrypted (AES-256-GCM) and never sent back to the browser. The `SMTP_*` variables still work as a fallback. The address is stored in a `settings` table in Supabase, server side only.
 
 | Lead | Subject | Body |
 |---|---|---|
 | Booking | `New booking lead: <jump>` | reference, jump and package, date, people, total, name, WhatsApp |
 | Call back | `New call-back request` | phone, what they asked about |
 
-Every email ends with a link to `/admin`, where the full list stays. Mail is sent with [nodemailer](https://nodemailer.com) over plain SMTP, so no paid mail service is needed. It is sent after the response, so the customer never waits for it. If the `SMTP_*` variables are not set, or the server refuses the mail, the request is still saved and the server log says the email was skipped.
+Every email ends with a link to `/admin`, where the full list stays. Mail is sent with [nodemailer](https://nodemailer.com) over plain SMTP, so no paid mail service is needed. It is sent after the response, so the customer never waits for it. If no mail server is set, or the server refuses the mail, the request is still saved and the server log says the email was skipped.
 
-**Gmail as the mail server.** Turn on 2-Step Verification for the Google account, create an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), then set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER=<the Gmail address>`, `SMTP_PASS=<the 16-letter app password>`. Gmail sends up to about 500 emails a day this way. A domain mailbox (Zoho, Google Workspace, Brevo SMTP and others) works the same way with its own host and port.
+**Gmail as the mail server.** Turn on 2-Step Verification for the Google account, create an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), then in `/admin` enter host `smtp.gmail.com`, port `465`, the Gmail address as username and the 16-letter app password. Gmail sends up to about 500 emails a day this way. A domain mailbox (Zoho, Google Workspace, Brevo SMTP and others) works the same way with its own host and port.
+
+### Keep-alive
+
+Supabase pauses a free project after a week without activity. `vercel.json` schedules a daily Vercel Cron call to `/api/keepalive` (protected by `CRON_SECRET`), which writes one tiny row to `keepalive_log` and deletes rows older than 3 days, so the table stays at a few rows.
 
 ### Database
 
-Run the three files in [`supabase/migrations`](supabase/migrations), in order, in the Supabase SQL editor (or `supabase db push`). Every table has row level security on and no policies, so only the server, with the secret key, can insert.
+Run the files in [`supabase/migrations`](supabase/migrations), in order, in the Supabase SQL editor (or `supabase db push`). Every table has row level security on and no policies, so only the server, with the secret key, can insert.
 
 ### Deploy on Vercel
 
