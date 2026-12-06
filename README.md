@@ -260,7 +260,9 @@ This project was built with Claude Code. Everything that steered it is in [`ai-l
 
 | Path | What's inside |
 |---|---|
+| [`ai-log/README.md`](ai-log/README.md) | how to read the log, voice-typing notes, an index of every step |
 | [`ai-log/prompts/`](ai-log/prompts) | every prompt, in order, unedited |
+| [`ai-log/PROMPTS-TRANSLATED.md`](ai-log/PROMPTS-TRANSLATED.md) | Hindi and Hinglish prompts with English translations |
 | [`ai-log/system/`](ai-log/system) | `CLAUDE.md`, the three skills, the planner/builder/tester agents |
 | [`ai-log/NOTES.md`](ai-log/NOTES.md) | how it started, the phase plan, decisions and what changed |
 | [`ai-log/tests/`](ai-log/tests) | grounding test runs for `gpt-4.1` and `gpt-4.1-mini` |

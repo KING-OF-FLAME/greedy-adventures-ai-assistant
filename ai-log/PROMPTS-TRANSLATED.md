@@ -1,0 +1,99 @@
+# Prompts with English translations
+
+Each original line is copied exactly from the file in [`prompts/`](prompts), followed by a translation. The originals stay unedited in that folder; this page only adds the translations. Words in square brackets are notes on voice-typing errors (see [README](README.md)).
+
+---
+
+## 010-updates-relayed-from-planning-chat.md
+
+> ये थर्ड नंबर का कुछ और नहीं कर सकते क्या? चलो उसको बोलो ना कि 2-3 एजेंट बनाने के लिए, ठीक है, जो सब कुछ मेंटेन करे मतलब एजेंट स्पॉन करने के लिए। और ओपन एआई का की डाले तो चलेगा क्या टेस्टिंग करने के लिए फ़िलहाल के लिए? मतलब एक कंडीशन के साथ कि 15 दिन के बाद या फिर 7 दिन के बाद वो कीज़ नहीं चलेगा, ऐसा कुछ बताओ। एंड हर बार तुम गो कर दो, ठीक है, मतलब एक एजेंट रखो कि है ना सब कुछ रेडी करे। देखो मेरा बॉस इससे पहले वाला भी रिपो है, ठीक है, वर्कआउट वाला रिपो, देखो उस टाइप का रिपो कितना अच्छा पॉलिश्ड है, उस टाइप में वहाँ पे वो बना सकता है क्या उधर? तो वो भी बनाने को बोल देना उसमें अच्छे से, ठीक है, एकदम अच्छे से फिनिशिंग चाहिए मुझे, कुछ भी एआई जैसा लगना नहीं चाहिए, अच्छा लगना चाहिए।
+
+**Translation:** Can't something else be done about number three? Tell it to make 2-3 agents that maintain everything, I mean agents it can spawn. And would it be fine to put in an OpenAI key for testing for now? With a condition that the key stops working after 15 days or 7 days; tell me something like that. And go ahead each time yourself; keep an agent that gets everything ready. Look, there is also my earlier repo, the workout one. See how well polished that repo is. Can it build this in that style? Tell it to do that properly too. I want a really good finish. Nothing should feel AI-made; it should look good.
+
+> क्या इसमें अपने को पेमेंट गेटवे भी डालने की जरूरत है क्या?
+
+**Translation:** Do we also need to add a payment gateway to this?
+
+---
+
+## 012-updates-relayed-from-planning-chat.md
+
+> 12:04 मेरे से कीज मांगा एनवायरनमेंट में, तो मैंने दे दिया कि ओपन ईयर का। ठीक है, फॉर्म में। अभी वो होने के बाद उसको बोल दो कि जो भी चीज़ है उसको बोलोगे सिर्फ चीप मॉडल यूज़ करने का, ठीक है, ओपन एआई का, महंगा वाला नहीं।
+
+**Translation:** It asked me for keys for the environment, so I gave it the OpenAI [ओपन ईयर] one, in the form. Now that it is done, tell it to use only a cheap model for everything, an OpenAI one, not the expensive one.
+
+> 12:07 वो सब उसको बोलो ना कर देने के लिए, मैं क्यों करूँ ये सब चीज़? अपनी अगर की हुई उधर डालूँ व्हाट्सएप पे, तुम बोलो ना वो उसको कर देने के लिए।
+
+**Translation:** Tell it to do all of that itself; why should I do all this? If it is done on our side, am I supposed to put it on Vercel [व्हाट्सएप] myself? Tell it to do that.
+
+> 12:10 ये भी बोल देना कि सब कुछ हो जाएगा, सब कुछ फाइनल हो जाएगा प्रॉपर, तो मर्ज कर देने के लिए मीन पे।
+
+**Translation:** Also tell it that once everything is done and properly final, it should merge into main [मीन].
+
+> 12:10 देन मेन वाले को ही करना है यूनिवर्सल पे, ठीक है।
+
+**Translation:** Then it is main that should go on Vercel [यूनिवर्सल], okay.
+
+> 12:30 उसको ये भी बोल सकते हो क्या कि ये जो बनेगा ना प्रॉपर बनने के बाद एक प्रॉपर इसका ये वीडियो ले ले, मतलब वर्क वीडियो बना ले रियलिस्टिक एकदम बिल्कुल ह्यूमन आवाज जैसा, वो बना के दे दे, डेमोन्स्ट्रेट हो जाए वो भी। वो सारे क्लिप्स मतलब अच्छे से SVG करके मतलब प्रॉपर बना के रखे वो रेडमी फाइल, जैसे कि मेरा अदर प्रोजेक्ट है ना उससे भी कहीं ज़्यादा बेस्ट, लेकिन बैलेंस में जो यूज़ हुआ वो भी इसमें यूज़ करने के लिए अपने वाले में ठीक है।
+
+**Translation:** Can you also tell it that once this is properly built, it should make a proper video of it, a working demo that is completely realistic, with a voice just like a human, so that it demonstrates the product. And make all those clips nicely, as SVG, and keep them properly in the README [रेडमी] file. Like my other project, but much better than it, while staying balanced, and use in ours what was used there.
+
+> 12:32 हाँ हाँ, बोल दो उसको 11 ऐप का यूज़ करके, एकदम पूरा रियल आवाज़ चाहिए मुझे, ठीक है, कुछ भी गलत नहीं चाहिए।
+
+**Translation:** Yes, tell it to use ElevenLabs [11 ऐप]. I want a completely real voice, with nothing wrong in it.
+
+> 12:38 अरे उसको बोलो कि है ना व्हाट्सएप पे करने के लिए, मैंने सब कुछ अलाउ कर दिया अभी।
+
+**Translation:** Tell it to do it on Vercel [व्हाट्सएप]. I have allowed everything now.
+
+> 12:39 अरे उसको बोलो कि वर्सल वर्सल बोला था मैंने, व्हाट्सएप नहीं बोला था, वर्सल पे करने के लिए। ठीक है, वर्सल पे डिप्लॉय करो, मैंने परमिशन दी हुई है, इसमें अलाउ कर दिया अभी।
+
+**Translation:** Tell it I said Vercel, not WhatsApp: do it on Vercel. Deploy on Vercel. I have given permission; I allowed it just now.
+
+> 12:43 को बोलो कि रीडमी बिल्कुल ही प्रोफेशनल होनी चाहिए, ठीक है। फालतू के इमोजीज वगैरह वो सब मत डालना, ठीक है। उससे बहुत ही इरिटेट लगता है इमोजी से। बैजेस ग्राफिक्स एकदम बहुत ही इंसेन करना, ठीक है। जैसे कि देखो वर्कआउट वाले में था तो बहुत बढ़िया किया तुम लोग, वैसे भी उसमें ऐड करना, ग्राफिक्स भी स्क्रीनशॉट्स भी अच्छे से एकदम
+
+**Translation:** Tell it the README must be completely professional. Don't add pointless emojis; emojis are very irritating. Make the badges and graphics really outstanding. Like in the workout repo, which you all did very well; add the same here, with good graphics and screenshots.
+
+> 12:43 वर्चुअल का लाइव लिंक भी डाल देना वहाँ पे चेक करने के लिए।
+
+**Translation:** Also put the Vercel [वर्चुअल] live link there so it can be checked.
+
+> 12:43 Haan, mini bolo
+
+**Translation:** Yes, tell it mini (`gpt-4.1-mini`).
+
+> 12:43 उसको देखो क्या इशू आ रहा है सुपर बेस में, पता करो ज़रा। मैंने तो की डाली थी वहाँ की, पता नहीं क्या इशू आ रही है अभी।
+
+**Translation:** See what issue is coming up with Supabase [सुपर बेस]; find out. I did put the key in there, and I don't know what the issue is now.
+
+> 12:44 सो ये कंफर्म करो कौन सी की डालनी थी उसमें सुपरबेस की, सीक्रेट की डालनी थी कि पब्लिशिंग की डालनी थी। पब्लिशिंग की डालनी थी तो उधर से मेरे को बोलो वापस फॉर्म देने के लिए पब्लिशिंग की और इसका वाला जो है तुम्हें डालता उधर।
+
+**Translation:** Confirm which Supabase key was supposed to go in: the secret key or the publishable key. If it was the publishable one, tell it to give me the form again, and I will put that key in there.
+
+> 12:46 हाँ, तो बोलो उसको, क्लाउड को बोलो कि मतलब मुझे फॉर्म देने के लिए मैं उधर भर देता हूँ, ऐड कर देता हूँ, ठीक है, कीज़ वगैरह जो भी है।
+
+**Translation:** Yes, tell Claude to give me the form. I will fill it in there and add the keys, whatever is needed.
+
+> 12:50 एक चीज़ और मुझे ये भी चीज़ बताना था कि ये तो बना रहे हो ठीक है, लेकिन इसको हम उसके साइट पे कैसे डालेंगे उसका भी स्टेप्स बता देना, ठीक है। कि वो साइट पे कैसे इंटीग्रेट करना है, उसका स्टेप्स भी उधर होनी चाहिए अच्छे से।
+
+**Translation:** One more thing: you are building this, fine, but also give the steps for how we would put it on their site. The steps to integrate it into their site should be in there too, properly written.
+
+---
+
+## 013-admin-page-and-video-length.md
+
+> 13:00 इसको बोलना कि सब कुछ है ना 1 से 1.5 मिनट में बताने के लिए, ज़्यादा लॉन्ग नहीं रखने के लिए।
+
+**Translation:** Tell it to cover everything in 1 to 1.5 minutes and not make it too long.
+
+> 13:00 or with caption. Okay,
+
+**Translation:** And with captions. Okay.
+
+> 13:00 और ऑडियो तो होगा ही रियल वाला।
+
+**Translation:** And the audio, of course, should be the real-sounding one.
+
+> 13:04 हाँ हाँ, उसको बोल दो कि ये बनाने के लिए कौन करे वो सब चीज़। बोल दो ऐड कर दे प्लीज़।
+
+**Translation:** Yes, tell it to build this; who else would do all that? Tell it to add it, please. (Answering the planning chat's offer of a password-protected admin page.)

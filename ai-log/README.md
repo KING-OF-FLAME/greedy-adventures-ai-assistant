@@ -1,0 +1,47 @@
+# AI log
+
+Everything that steered this build, in the order it happened. The brief asks for every prompt unedited, so the files in [`prompts/`](prompts) are kept exactly as they arrived, typos included.
+
+## How to read the prompts
+
+- **Voice dictation.** Yash dictates by voice in Hindi and Hinglish, so some words in the originals are voice-typing errors. The ones that matter:
+
+  | Written | Meant |
+  |---|---|
+  | व्हाट्सएप (WhatsApp), वर्चुअल (virtual), यूनिवर्सल (universal) | Vercel |
+  | 11 ऐप (11 app) | ElevenLabs |
+  | सुपर बेस, सुपरबेस (super base) | Supabase |
+  | ओपन ईयर (open ear) | OpenAI |
+  | मीन (mean) | main (the git branch) |
+  | रेडमी (Redmi) | README |
+
+- **Two chats.** Yash planned in a separate Claude chat and used it to coordinate this build session. His own messages were relayed into this session verbatim, with the server attaching the original text, so files 010, 012 and 013 hold his words exactly as he typed them, not a summary. The planning chat's own note sits beside them where there was one.
+- **Translations.** [`PROMPTS-TRANSLATED.md`](PROMPTS-TRANSLATED.md) repeats every Hindi or Hinglish line, unchanged, with a plain English translation under it. The translations sit in that companion file instead of in the prompt files themselves, so the originals stay byte-for-byte as they arrived (the brief requires them unedited). A check confirms every quoted line matches its source file exactly. Prompts written in English are not repeated there.
+- **Order.** Part 4 of the brief failed to send the first time and arrived after Part 5, so it is file 006. Files are numbered in the order they arrived.
+
+## Index
+
+| File | What that step decided |
+|---|---|
+| [`001-hi.md`](prompts/001-hi.md) | Session opened. |
+| [`002-part-1-of-5.md`](prompts/002-part-1-of-5.md) | The Greedy Adventures brief, the big picture and Phases 0-2. Work in Roman-script Hinglish. |
+| [`003-part-2-of-5.md`](prompts/003-part-2-of-5.md) | Phases 3-9 and what to drop first if time runs short. The confirm step and grounding are never dropped. |
+| [`004-part-3-of-5.md`](prompts/004-part-3-of-5.md) | The project rules, saved as `CLAUDE.md`. |
+| [`005-part-5-of-5.md`](prompts/005-part-5-of-5.md) | Pages to read, prices, known mismatches, unknown topics and theme notes for `site-data.json`. |
+| [`006-part-4-of-5.md`](prompts/006-part-4-of-5.md) | The three skills: chat-card, grounded-answers and theme-match. |
+| [`007-go.md`](prompts/007-go.md) | Start Phase 0. |
+| [`008-go.md`](prompts/008-go.md) | Start Phase 1. |
+| [`009-go.md`](prompts/009-go.md) | Start Phase 2. |
+| [`010-updates-relayed-from-planning-chat.md`](prompts/010-updates-relayed-from-planning-chat.md) | Work phase to phase without waiting for "go". Add planner, builder and tester subagents. Match the polish of the home-workout-app repo. Allow an OpenAI key for testing. No payment gateway. |
+| [`011-cheap-model.md`](prompts/011-cheap-model.md) | Use a cheap model only: `gpt-4.1-mini` becomes the default, and the prompt is tightened for it. |
+| [`012-updates-relayed-from-planning-chat.md`](prompts/012-updates-relayed-from-planning-chat.md) | Do the setup without him where possible. Deploy on Vercel, merge to main when final. Demo video with an ElevenLabs voice. README with no emojis and strong graphics, plus a live link. Fix the Supabase key. Write integration steps for the live site. |
+| [`013-admin-page-and-video-length.md`](prompts/013-admin-page-and-video-length.md) | Demo video 1 to 1.5 minutes with captions and a real voice. Add a password-protected admin page. |
+| [`014-ai-log-readability.md`](prompts/014-ai-log-readability.md) | Make this folder readable: this README, the index and English translations, with the originals left untouched. |
+
+## The rest of this folder
+
+| Path | What it is |
+|---|---|
+| [`system/`](system) | The AI system: `CLAUDE.md`, the three skills and the three subagents, as used |
+| [`NOTES.md`](NOTES.md) | How it started, how it was planned, and what each phase did and found |
+| [`tests/`](tests) | Raw grounding test runs for `gpt-4.1` and `gpt-4.1-mini` |
