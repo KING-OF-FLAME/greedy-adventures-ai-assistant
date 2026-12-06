@@ -1,7 +1,236 @@
-# Greedy Adventures AI Booking Assistant
+<div align="center">
 
-An AI chat assistant for greedyadventures.com that helps a first-time skydiver choose a package and book a jump.
+<img src="docs/readme/hero.jpg" alt="Copy of the greedyadventures.com homepage with the Ask us chat open, showing first-timer tandem skydive cards for Pattaya and Dubai" width="100%">
 
-Work in progress. Setup steps, the chat SDK and AI model choice, and what's missing will be added here as the build goes on.
+<br>
 
-The `ai-log/` folder will hold every prompt sent to the AI, in order, plus the AI system (CLAUDE.md, skills) and a short planning note.
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Vercel AI SDK](https://img.shields.io/badge/Vercel%20AI%20SDK-v7-000000?logo=vercel&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Postgres-3FCF8E?logo=supabase&logoColor=white)
+![Model](https://img.shields.io/badge/model-from%20env-111111)
+
+**A booking assistant for first-time skydivers, built into a copy of the greedyadventures.com homepage.**
+It answers only from what the site says, shows packages, photos and videos as cards, and fills a booking card.
+Nothing is saved until the user presses Confirm. When it doesn't know, it says so and offers a call back from a person.
+
+[Screenshots](#-screenshots) · [What it does](#-what-it-does) · [How it works](#%EF%B8%8F-how-it-works) · [Quick start](#-quick-start) · [Chat SDK](#-chat-sdk-and-why) · [Model](#-model-and-why) · [What's missing](#-whats-missing) · [AI log](#-ai-log) · [Creator](#-creator)
+
+**Live demo:** _link added after the Vercel deploy_
+
+</div>
+
+---
+
+## 📸 Screenshots
+
+<table>
+<tr>
+<td align="center" width="33%"><img src="docs/readme/m1-start.png" alt="Chat panel with starter questions" width="100%"><br><sub><b>Start</b><br>starter questions, no template look</sub></td>
+<td align="center" width="33%"><img src="docs/readme/m2-packages.png" alt="Package cards for the Pokhara tandem with prices in USD" width="100%"><br><sub><b>Packages</b><br>photo, price per person, what's included</sub></td>
+<td align="center" width="33%"><img src="docs/readme/m3-booking.png" alt="Booking card with date, people, name, WhatsApp number and a Confirm button" width="100%"><br><sub><b>Booking card</b><br>date picker, people, live total</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/readme/m4-receipt.png" alt="Booking request sent, with a reference number" width="100%"><br><sub><b>After Confirm</b><br>saved once, with a reference</sub></td>
+<td align="center"><img src="docs/readme/m5-handoff.png" alt="Not sure card asking for a phone number for a call back" width="100%"><br><sub><b>Not on the site</b><br>says so, offers a person</sub></td>
+<td align="center"><img src="docs/readme/m6-media.png" alt="Photo carousel and a video for the Dubai jump" width="100%"><br><sub><b>Photos and videos</b><br>from the site's own media</sub></td>
+</tr>
+</table>
+
+<sub>Real screenshots at 390 px wide (phone). On desktop the chat opens as a panel over the page; see the top image.</sub>
+
+---
+
+## ✨ What it does
+
+- **Homepage copy** in the site's theme: hero, destinations, why Greedy Adventures, first jumps, courses, footer. White background, near-black text, League Gothic headings, pill buttons, white cards with a thin grey border.
+- **First-timers get tandem first.** Pattaya, Dubai, Mount Abu and Pokhara tandems are offered before the AFF course and the A License course.
+- **Package cards** with photo, price as the package page shows it (฿, AED, ₹ or $, per person, never converted), what's included and a "Book this" button.
+- **Photos and videos** in the chat, from the site's own media.
+- **Booking card** with a date picker (today onwards), a people stepper, name and WhatsApp number. The model can only show the card. The row is written by `POST /api/bookings` when the user presses **Confirm**.
+- **Grounded answers.** Every fact comes from [`src/data/site-data.json`](src/data/site-data.json). Questions the site doesn't answer (age for most jumps, time slots, a phone number, refunds beyond the stated policy) get "I'm not sure" and a **call-back card**.
+- **Replies in the user's language**, in 1-3 short sentences.
+
+---
+
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+  U[User types] --> W[Chat widget<br/>useChat]
+  W -->|POST /api/chat| R[streamText<br/>+ instructions]
+  R --> T{Tools}
+  T --> L[listPackages]
+  T --> E[getExperience]
+  T --> M[showMedia]
+  T --> P[proposeBooking<br/>shows card only]
+  T --> C[offerCallback]
+  L & E & M --> D[(site-data.json)]
+  R -->|streamed text + tool parts| W
+  W --> K[Cards]
+  K -->|Confirm pressed| B[POST /api/bookings<br/>zod check]
+  B --> S[(Supabase<br/>bookings)]
+```
+
+- The model never writes to the database. `proposeBooking` returns `saved: false` and only tells the UI to draw the card.
+- Each tool output is rendered as a card (`tool-<name>` parts in the AI SDK message). Plain text is for short answers.
+- `/api/bookings` and `/api/callbacks` check every field with zod (package belongs to the experience, date from today to one year ahead, 1-10 people, 8-15 digit phone) and return field errors the card shows inline.
+- Requirements the site doesn't state come back from `getExperience` as an explicit "Not stated on greedyadventures.com" string, so the model has nothing to guess from.
+
+<details>
+<summary><b>Folder map</b></summary>
+
+```
+src/
+  app/                 page, layout, api/chat, api/bookings, api/callbacks
+  data/                site-data.json (only source of facts), SOURCES.md
+  lib/                 data loader, model setup, prompt, tools, bookings repo + schema
+  components/site/     homepage sections
+  components/chat/     provider, widget, messages, composer
+  components/cards/    PackageCard, MediaCard, BookingCard, HandoffCard
+supabase/migrations/   bookings and callback_requests tables
+ai-log/                prompts, AI system, notes, test runs
+.claude/               CLAUDE.md rules, skills, planner/builder/tester agents
+```
+
+</details>
+
+---
+
+## 🚀 Quick start
+
+Needs Node 20.9 or newer.
+
+```bash
+git clone https://github.com/KING-OF-FLAME/greedy-adventures-ai-assistant.git
+cd greedy-adventures-ai-assistant
+npm install
+cp .env.example .env.local   # add one model key
+npm run dev                  # http://localhost:3000
+```
+
+Without Supabase settings, `npm run dev` saves bookings to a JSON file in the OS temp folder, so the full flow works with just a model key.
+
+### Environment
+
+| Name | Needed | What it is |
+|---|---|---|
+| `AI_PROVIDER` | yes | `openai`, `groq` or `google` |
+| `AI_MODEL` | yes | model name for that provider, e.g. `gpt-4.1` |
+| `OPENAI_API_KEY` / `GROQ_API_KEY` / `GOOGLE_GENERATIVE_AI_API_KEY` | the one you use | provider key, server only |
+| `SUPABASE_URL` | for Postgres | `https://<project>.supabase.co` |
+| `SUPABASE_SECRET_KEY` | for Postgres | the `sb_secret_...` key, server only. The publishable key is blocked by row level security. |
+| `BOOKINGS_FILE` | no | path of the local JSON store |
+
+Keys live only in `.env.local` and in Vercel's environment variables. `.env*` files are git-ignored except `.env.example`.
+
+### Database
+
+Run the two files in [`supabase/migrations`](supabase/migrations) in the Supabase SQL editor (or `supabase db push`). Both tables have row level security on and no policies, so only the server, with the secret key, can insert.
+
+### Deploy on Vercel
+
+Import the repo in Vercel, add the variables above, deploy. No other settings are needed.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | dev server with Turbopack |
+| `npm run build` | production build and type check |
+| `npm start` | serve the build |
+| `npm run lint` | ESLint |
+
+---
+
+## 💬 Chat SDK and why
+
+**Vercel AI SDK** (`ai` v7 + `@ai-sdk/react`), open source, Apache 2.0.
+
+| | Vercel AI SDK | assistant-ui | CopilotKit |
+|---|---|---|---|
+| Streaming + tool calls in one message | yes, typed parts per tool | yes, on top of a runtime | yes |
+| Own UI, no template | headless hook, full control | ships styled components to restyle | ships a sidebar/popup to restyle |
+| Switch model by env | one line per provider | through its runtime | through its runtime |
+| Fits Next.js on Vercel | made for it | yes | yes, plus its own backend layer |
+
+The design brief bans a default chat look, so a headless hook was the better start than a component kit I would have to undo. Typed tool parts (`tool-proposeBooking`, `tool-showMedia`, …) map one-to-one onto cards, and the provider packages make the model a setting instead of code.
+
+---
+
+## 🧠 Model and why
+
+**Default: OpenAI `gpt-4.1`.** The provider and model are read from `AI_PROVIDER` and `AI_MODEL`, so nothing is hardcoded.
+
+I ran the same grounding questions on `gpt-4.1-mini` and `gpt-4.1`:
+
+- `gpt-4.1-mini` got 2 of 8 wrong. For example, asked a general age question, it gave Mount Abu's 12+ as if it applied everywhere and offered a call back in words without the card.
+- `gpt-4.1` got all 8 right, and later all 11 of the final suite, including prices in the right currency, "not stated" for age, and the call-back card. Full run: [`ai-log/tests/grounding-run.md`](ai-log/tests/grounding-run.md).
+
+**Cost.** A chat turn is a few thousand input tokens (instructions plus tool results), so a review session of a few dozen messages costs cents. For a public demo, put the key in a separate OpenAI project with a monthly budget limit and revoke it after review.
+
+**Free option.** Set `AI_PROVIDER=groq` (e.g. `llama-3.3-70b-versatile`) or `AI_PROVIDER=google` (e.g. `gemini-2.5-flash`) with that provider's free key. The code paths exist, but I have not run the grounding suite on them, and free tiers have per-minute request limits, so expect slower or refused replies under load.
+
+---
+
+## 🧩 What's missing
+
+Honest list of what this does not do yet:
+
+- **No payment.** Confirm sends a booking request; the team confirms on WhatsApp. A payment gateway (Razorpay or Stripe) would come after a confirmed slot.
+- **No WhatsApp or email message is sent.** The request is stored; nobody is notified automatically.
+- **No admin view.** Bookings and call-back requests are read in the Supabase table editor.
+- **No time slots.** The site doesn't publish them, so the card asks for a date only.
+- **The site disagrees with itself in places** (homepage card prices vs package pages, Pokhara altitude 10,000 vs 13,000 ft). The chat uses package-page values; the list is in [`src/data/SOURCES.md`](src/data/SOURCES.md).
+- **Data is a snapshot** taken from the site on 6 Dec 2026, not a live sync.
+- **Extra call-back card sometimes.** If the model adds "a person can call you" after a full answer, the UI shows the call-back card too. Harmless, slightly noisy.
+- **Groq and Gemini not tested** against the grounding questions.
+- **Left out of the homepage:** the memories gallery and the blog section.
+- **No rate limit** on `/api/chat`. A public link should get one before real traffic.
+- **No automated tests in CI.** Checks were run by hand and with Playwright scripts; results are in `ai-log/`.
+
+---
+
+## 📒 AI log
+
+This project was built with Claude Code. Everything that steered it is in [`ai-log/`](ai-log):
+
+| Path | What's inside |
+|---|---|
+| [`ai-log/prompts/`](ai-log/prompts) | every prompt, in order, unedited |
+| [`ai-log/system/`](ai-log/system) | `CLAUDE.md`, the three skills, the planner/builder/tester agents |
+| [`ai-log/NOTES.md`](ai-log/NOTES.md) | how it started, the phase plan, decisions and what changed |
+| [`ai-log/tests/`](ai-log/tests) | the grounding test run |
+
+Part 4 of the brief arrived after Part 5, so the prompt files are numbered in the order they arrived.
+
+---
+
+## 🙏 Credits
+
+- Content, photos and videos: [greedyadventures.com](https://greedyadventures.com). This repo is a take-home exercise, not an official Greedy Adventures site.
+- Flags: [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+- Fonts: Inter and League Gothic via `next/font` (SIL OFL).
+
+---
+
+## 👤 Creator
+
+<table>
+<tr>
+<td width="110" align="center">
+<img src="https://github.com/KING-OF-FLAME.png" width="90" alt="Yash Raj" style="border-radius:50%">
+</td>
+<td>
+
+**Yash Raj**
+
+[![GitHub](https://img.shields.io/badge/GitHub-KING--OF--FLAME-181717?logo=github)](https://github.com/KING-OF-FLAME)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-yash--developer-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/yash-developer/)
+
+Found a bug? [Open an issue](https://github.com/KING-OF-FLAME/greedy-adventures-ai-assistant/issues).
+
+</td>
+</tr>
+</table>
