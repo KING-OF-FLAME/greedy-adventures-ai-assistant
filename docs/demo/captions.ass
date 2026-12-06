@@ -1,0 +1,32 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 800
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,Inter,30,&H00FFFFFF,&H00FFFFFF,&H00111111,&H00111111,-1,0,0,0,100,100,0,0,3,14,0,1,64,480,56,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:04.15,Cap,,0,0,0,,This is a working copy of the Greedy Adventures homepage,
+Dialogue: 0,0:00:04.16,0:00:06.31,Cap,,0,0,0,,with a booking assistant built in.
+Dialogue: 0,0:00:06.32,0:00:09.48,Cap,,0,0,0,,Everything it says comes from the site itself.
+Dialogue: 0,0:00:11.00,0:00:12.99,Cap,,0,0,0,,A first-time skydiver opens the chat
+Dialogue: 0,0:00:13.00,0:00:14.51,Cap,,0,0,0,,and asks where to go.
+Dialogue: 0,0:00:14.52,0:00:16.19,Cap,,0,0,0,,It shows tandem jumps first,
+Dialogue: 0,0:00:16.20,0:00:19.24,Cap,,0,0,0,,with the real prices from each package page.
+Dialogue: 0,0:00:24.00,0:00:26.83,Cap,,0,0,0,,Asking about Pokhara brings up the package cards:
+Dialogue: 0,0:00:26.84,0:00:28.59,Cap,,0,0,0,,a photo, what's included,
+Dialogue: 0,0:00:28.60,0:00:29.99,Cap,,0,0,0,,and the price per person,
+Dialogue: 0,0:00:30.00,0:00:32.20,Cap,,0,0,0,,in the site's own currency.
+Dialogue: 0,0:00:34.00,0:00:36.15,Cap,,0,0,0,,Book this opens a booking card.
+Dialogue: 0,0:00:36.16,0:00:38.19,Cap,,0,0,0,,They pick a date and the number of people,
+Dialogue: 0,0:00:38.20,0:00:40.55,Cap,,0,0,0,,then add a name and a WhatsApp number.
+Dialogue: 0,0:00:40.56,0:00:42.24,Cap,,0,0,0,,Nothing is saved yet.
+Dialogue: 0,0:00:44.60,0:00:47.35,Cap,,0,0,0,,Only when they press Confirm is the request stored,
+Dialogue: 0,0:00:47.36,0:00:49.04,Cap,,0,0,0,,with a reference number.
+Dialogue: 0,0:00:52.60,0:00:54.51,Cap,,0,0,0,,And when the site doesn't have the answer,
+Dialogue: 0,0:00:54.52,0:00:55.95,Cap,,0,0,0,,like the age limit here,
+Dialogue: 0,0:00:55.96,0:00:57.31,Cap,,0,0,0,,the assistant says so,
+Dialogue: 0,0:00:57.32,0:01:00.08,Cap,,0,0,0,,and offers a call back from a real person.
