@@ -1,0 +1,23 @@
+# How this started and how it was planned
+
+## Start
+The brief from Greedy Adventures was planned first in a separate Claude chat (not in this repo). That chat turned the brief into:
+- a big-picture flow: homepage chat -> AI shows packages from `site-data.json` as cards -> user picks a date -> presses Confirm -> only then is a booking saved;
+- a phased build plan (Phase 0 to 9), where every phase ends with `npm run build` passing, one commit, and an ai-log update;
+- the AI system for the coding agent: `CLAUDE.md` plus three skills (`chat-card`, `grounded-answers`, `theme-match`);
+- data notes (prices, the site's own price mismatches, facts that are not on the site).
+
+That plan was sent into this Claude Code session as five messages. Part 4 (the skills) failed to send the first time and arrived after Part 5, so the prompt files are numbered in the order they actually arrived.
+
+## Why this structure
+- `CLAUDE.md` holds the fixed decisions (stack, product rules, design rules, how to work) so they do not drift between sessions.
+- Skills hold the checklists for the three risky areas: chat cards and the booking-confirm step, grounding answers in site data, and matching the site's theme without the banned styles.
+- One phase = one commit, so the history shows the build step by step.
+- Facts live only in `src/data/site-data.json` and reach the model through tools, so answers can be checked against one file.
+
+## Notes on the log
+- `prompts/` holds every message sent to the coding agent, in arrival order. Messages relayed from the planning chat came through with `>` and `&` escaped as `&gt;` and `&amp;`; those were turned back into `>` and `&`. Nothing else is changed.
+- `system/` is a copy of `CLAUDE.md` and `.claude/skills/` as they were when each phase was committed.
+
+## Phase log
+- Phase 0: Next.js 16.5 app (TypeScript, Tailwind 4, App Router, `src/`, ESLint) scaffolded with create-next-app; `CLAUDE.md`, skills and this log added. `AGENTS.md` is written by Next.js itself (it tells agents to read the bundled Next docs) and is kept as generated.
