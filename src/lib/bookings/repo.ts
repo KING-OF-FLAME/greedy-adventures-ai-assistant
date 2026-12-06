@@ -2,14 +2,16 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { Booking, BookingInput } from "./schema";
+import type { Booking, BookingInput, CallbackInput } from "./schema";
 
-// Bookings are stored in Supabase Postgres through its REST API (PostgREST),
-// using the server-only secret key. No database client library is needed and
-// it works on Vercel's serverless functions. Without Supabase settings, local
+// Rows are stored in Supabase Postgres through its REST API (PostgREST), using
+// the server-only secret key. No database client library is needed and it
+// works on Vercel's serverless functions. Without Supabase settings, local
 // development falls back to a JSON file so the flow can be tried offline.
 
-type Row = {
+type Table = "bookings" | "callback_requests";
+
+type BookingRow = {
   id: string;
   experience_id: string;
   package_id: string;
@@ -21,18 +23,6 @@ type Row = {
   created_at: string;
 };
 
-const toBooking = (r: Row): Booking => ({
-  id: r.id,
-  experienceId: r.experience_id,
-  packageId: r.package_id,
-  date: r.date,
-  people: r.people,
-  name: r.name,
-  whatsapp: r.whatsapp,
-  status: r.status,
-  createdAt: r.created_at,
-});
-
 export class StorageNotConfigured extends Error {}
 
 function supabase() {
@@ -41,20 +31,10 @@ function supabase() {
   return url && key ? { url, key } : null;
 }
 
-export async function saveBooking(input: BookingInput): Promise<Booking> {
-  const row = {
-    experience_id: input.experienceId,
-    package_id: input.packageId,
-    date: input.date,
-    people: input.people,
-    name: input.name,
-    whatsapp: input.whatsapp,
-    status: "requested" as const,
-  };
-
+async function insert<R extends { id: string; created_at: string }>(table: Table, row: Omit<R, "id" | "created_at">): Promise<R> {
   const sb = supabase();
   if (sb) {
-    const res = await fetch(`${sb.url}/rest/v1/bookings`, {
+    const res = await fetch(`${sb.url}/rest/v1/${table}`, {
       method: "POST",
       headers: {
         // Supabase secret keys (sb_secret_...) go in the apikey header only.
@@ -65,32 +45,61 @@ export async function saveBooking(input: BookingInput): Promise<Booking> {
       body: JSON.stringify(row),
       cache: "no-store",
     });
-    if (!res.ok) throw new Error(`Supabase insert failed: ${res.status} ${await res.text()}`);
-    const [saved] = (await res.json()) as Row[];
-    return toBooking(saved);
+    if (!res.ok) throw new Error(`Supabase insert into ${table} failed: ${res.status} ${await res.text()}`);
+    const [saved] = (await res.json()) as R[];
+    return saved;
   }
 
   if (process.env.NODE_ENV === "production" && !process.env.BOOKINGS_FILE) {
-    throw new StorageNotConfigured("Set SUPABASE_URL and SUPABASE_SECRET_KEY to store bookings.");
+    throw new StorageNotConfigured("Set SUPABASE_URL and SUPABASE_SECRET_KEY to store requests.");
   }
-  return saveToFile({ ...row, id: randomUUID(), created_at: new Date().toISOString() });
+  return insertIntoFile<R>(table, { ...row, id: randomUUID(), created_at: new Date().toISOString() } as R);
 }
 
-// Local file store: development only.
+export async function saveBooking(input: BookingInput): Promise<Booking> {
+  const r = await insert<BookingRow>("bookings", {
+    experience_id: input.experienceId,
+    package_id: input.packageId,
+    date: input.date,
+    people: input.people,
+    name: input.name,
+    whatsapp: input.whatsapp,
+    status: "requested",
+  });
+  return {
+    id: r.id,
+    experienceId: r.experience_id,
+    packageId: r.package_id,
+    date: r.date,
+    people: r.people,
+    name: r.name,
+    whatsapp: r.whatsapp,
+    status: r.status,
+    createdAt: r.created_at,
+  };
+}
+
+export async function saveCallback(input: CallbackInput) {
+  const r = await insert<{ id: string; phone: string; topic: string; created_at: string }>("callback_requests", input);
+  return { id: r.id, phone: r.phone, createdAt: r.created_at };
+}
+
+// Local file store: development only. One JSON file, one key per table.
 const file = () => process.env.BOOKINGS_FILE ?? path.join(tmpdir(), "greedy-adventures-bookings.json");
 
-async function saveToFile(row: Row): Promise<Booking> {
-  const rows = await readFileRows();
-  rows.push(row);
+async function insertIntoFile<R>(table: Table, row: R): Promise<R> {
+  const all = await readAll();
+  (all[table] ??= []).push(row);
   await mkdir(/* turbopackIgnore: true */ path.dirname(file()), { recursive: true });
-  await writeFile(/* turbopackIgnore: true */ file(), JSON.stringify(rows, null, 2));
-  return toBooking(row);
+  await writeFile(/* turbopackIgnore: true */ file(), JSON.stringify(all, null, 2));
+  return row;
 }
 
-async function readFileRows(): Promise<Row[]> {
+async function readAll(): Promise<Partial<Record<Table, unknown[]>>> {
   try {
-    return JSON.parse(await readFile(/* turbopackIgnore: true */ file(), "utf8")) as Row[];
+    const parsed = JSON.parse(await readFile(/* turbopackIgnore: true */ file(), "utf8"));
+    return Array.isArray(parsed) ? {} : parsed;
   } catch {
-    return [];
+    return {};
   }
 }

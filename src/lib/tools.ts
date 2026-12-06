@@ -11,6 +11,12 @@ const experienceId = z
   .enum(data.experiences.map((e) => e.id) as [string, ...string[]])
   .describe("Experience id from listPackages");
 
+// Topics the site does not answer (from site-data.json), named in the
+// hand-off tool so the model knows when to offer a person instead of guessing.
+const unknownTopics = data.unknown_on_site.map((u) => `${u.topic.replace(/_/g, " ")} (${u.scope})`).join("; ");
+
+const NOT_STATED = "Not stated on greedyadventures.com. If the user asks about this, say so and call offerCallback.";
+
 function notFound(id: string) {
   return { found: false as const, id, message: "No experience with this id on greedyadventures.com." };
 }
@@ -60,17 +66,22 @@ export const tools = {
 
   getExperience: tool({
     description:
-      "Full details of one experience, with its packages shown as cards: prices, what each package includes, what is " +
-      "not included, requirements (age, weight, documents) where the site states them, itinerary and FAQs. Use it " +
-      "whenever the user asks about packages, prices or details for one experience or one place (for a first-timer, " +
-      "the tandem jump in that place).",
-    inputSchema: z.object({ id: experienceId }),
-    execute: async ({ id }) => {
+      "Full details of one experience: packages with prices and what each includes, what is not included, " +
+      "requirements (age, weight, documents) where the site states them, itinerary and FAQs. Use it whenever the user " +
+      "asks about packages, prices or details for one experience or one place (for a first-timer, the tandem jump " +
+      "in that place). Set showPackages to true to show the package cards: when the user asks to see packages or " +
+      "prices, or wants to book. Leave it false when you only need a fact, such as an age or weight limit.",
+    inputSchema: z.object({
+      id: experienceId,
+      showPackages: z.boolean().default(false).describe("Show the package cards in the chat"),
+    }),
+    execute: async ({ id, showPackages }) => {
       const e = getExperience(id);
       if (!e) return notFound(id);
       const dest = getDestination(e.destination_id);
       return {
         found: true as const,
+        showPackages,
         id: e.id,
         name: e.name,
         kind: e.kind,
@@ -89,7 +100,11 @@ export const tools = {
         })),
         included: e.included,
         notIncluded: e.not_included,
-        requirements: e.requirements,
+        requirements: {
+          documents: e.requirements.documents ?? NOT_STATED,
+          minimumAge: e.requirements.age ?? NOT_STATED,
+          weight: e.requirements.weight ?? NOT_STATED,
+        },
         itinerary: e.itinerary,
         faqs: e.faqs,
         pageUrl: e.url,
@@ -143,6 +158,22 @@ export const tools = {
         note: "Card shown. Nothing is saved until the user presses Confirm on the card.",
       };
     },
+  }),
+
+  offerCallback: tool({
+    description:
+      "Show the hand-off card: says you are not sure and lets the user leave a number for a person to call back. " +
+      "Call it whenever the answer is not in a tool result, the user asks for something not offered, or the user asks for a person. " +
+      `The site does not answer these for the places in brackets (other places may; check getExperience first): ${unknownTopics}. ` +
+      `Only these are offered: ${data.offered_activities.join("; ")}.`,
+    inputSchema: z.object({
+      topic: z.string().min(1).max(300).describe("What the user wanted to know, in a few words"),
+    }),
+    execute: async ({ topic }) => ({
+      shown: true as const,
+      topic,
+      note: "Hand-off card shown. Nothing is saved until the user leaves a number and presses the button.",
+    }),
   }),
 
   getCancellationPolicy: tool({

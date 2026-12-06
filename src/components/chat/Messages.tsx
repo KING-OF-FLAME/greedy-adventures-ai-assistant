@@ -3,16 +3,28 @@
 import type { ChatMessage } from "@/lib/tools";
 import { BookingCard } from "@/components/cards/BookingCard";
 import { Carousel } from "@/components/cards/Carousel";
+import { HandoffCard } from "@/components/cards/HandoffCard";
 import { ExperienceTile } from "@/components/cards/ExperienceTile";
 import { MediaCard } from "@/components/cards/MediaCard";
 import { PackageCard } from "@/components/cards/PackageCard";
 
-type Props = { messages: ChatMessage[]; onAsk: (text: string) => void };
+type Props = { messages: ChatMessage[]; onAsk: (text: string) => void; streaming?: boolean };
 
-export function Messages({ messages, onAsk }: Props) {
+// The prompt tells the model to show the hand-off card whenever it offers a
+// person, but models sometimes offer a call back in words only. This makes the
+// card appear in that case too, so an offer always comes with a way to act on it.
+const OFFERS_CALLBACK = /\b(call(ed)? (you )?back|call-back|callback|leave your (phone )?number)\b/i;
+
+function needsHandoffCard(m: ChatMessage) {
+  if (m.parts.some((p) => p.type === "tool-offerCallback")) return false;
+  const text = m.parts.map((p) => (p.type === "text" ? p.text : "")).join(" ");
+  return OFFERS_CALLBACK.test(text);
+}
+
+export function Messages({ messages, onAsk, streaming = false }: Props) {
   return (
     <>
-      {messages.map((m) =>
+      {messages.map((m, i) =>
         m.role === "user" ? (
           <div key={m.id} className="flex justify-end">
             <p className="max-w-[85%] rounded-[18px] rounded-br-md bg-ink px-4 py-2.5 text-[15px] leading-snug whitespace-pre-wrap text-white">
@@ -21,14 +33,25 @@ export function Messages({ messages, onAsk }: Props) {
           </div>
         ) : (
           <div key={m.id} className="space-y-3 text-[15px] leading-relaxed text-ink">
-            {m.parts.map((part, i) => (
-              <Part key={i} part={part} onAsk={onAsk} />
+            {m.parts.map((part, j) => (
+              <Part key={j} part={part} onAsk={onAsk} />
             ))}
+            {!(streaming && i === messages.length - 1) && needsHandoffCard(m) && (
+              <HandoffCard topic={lastUserText(messages, i)} />
+            )}
           </div>
         ),
       )}
     </>
   );
+}
+
+function lastUserText(messages: ChatMessage[], before: number) {
+  for (let k = before - 1; k >= 0; k--) {
+    const m = messages[k];
+    if (m.role === "user") return m.parts.map((p) => (p.type === "text" ? p.text : "")).join("").slice(0, 300) || "Question in chat";
+  }
+  return "Question in chat";
 }
 
 function Part({ part, onAsk }: { part: ChatMessage["parts"][number]; onAsk: (text: string) => void }) {
@@ -52,9 +75,11 @@ function Part({ part, onAsk }: { part: ChatMessage["parts"][number]; onAsk: (tex
 
     case "tool-getExperience": {
       if (part.state === "output-error") return <ToolError />;
-      if (part.state !== "output-available") return <Loading text="Getting the packages" />;
+      if (part.state !== "output-available") {
+        return part.input?.showPackages ? <Loading text="Getting the packages" /> : null;
+      }
       const out = part.output;
-      if (!out.found) return null;
+      if (!out.found || !out.showPackages) return null;
       return (
         <Carousel label={`Packages for ${out.name}`}>
           {out.packages.map((p) => (
@@ -81,6 +106,12 @@ function Part({ part, onAsk }: { part: ChatMessage["parts"][number]; onAsk: (tex
       if (part.state === "output-error") return <ToolError />;
       if (part.state !== "output-available") return <Loading text="Preparing the booking card" />;
       return part.output.shown ? <BookingCard proposal={part.output} /> : null;
+    }
+
+    case "tool-offerCallback": {
+      if (part.state === "output-error") return <ToolError />;
+      if (part.state !== "output-available") return null;
+      return <HandoffCard topic={part.output.topic} />;
     }
 
     default:

@@ -20,6 +20,15 @@ function addDays(iso: string, days: number) {
 
 const experienceIds = data.experiences.map((e) => e.id) as [string, ...string[]];
 
+const phoneMessage = "Enter a number with country code, e.g. +91 98765 43210.";
+export const phone = z
+  .string()
+  .trim()
+  .refine((v) => {
+    const digits = v.replace(/\D/g, "").length;
+    return /^\+?[\d\s()-]{8,20}$/.test(v) && digits >= 8 && digits <= 15;
+  }, phoneMessage);
+
 export const bookingInput = z
   .object({
     experienceId: z.enum(experienceIds, { error: "Choose an experience." }),
@@ -27,13 +36,7 @@ export const bookingInput = z
     date: z.iso.date({ error: "Choose a date." }),
     people: z.int({ error: "Choose how many people." }).min(1, "At least 1 person.").max(MAX_PEOPLE, `Up to ${MAX_PEOPLE} people per request.`),
     name: z.string().trim().min(2, "Enter your name.").max(80, "Name is too long."),
-    whatsapp: z
-      .string()
-      .trim()
-      .refine((v) => {
-        const digits = v.replace(/\D/g, "").length;
-        return /^\+?[\d\s()-]{8,20}$/.test(v) && digits >= 8 && digits <= 15;
-      }, "Enter a WhatsApp number with country code, e.g. +91 98765 43210."),
+    whatsapp: phone,
   })
   .superRefine((v, ctx) => {
     if (!getPackage(v.experienceId, v.packageId)) {
@@ -56,3 +59,10 @@ export type Booking = BookingInput & {
   status: "requested";
   createdAt: string;
 };
+
+export const callbackInput = z.object({
+  phone,
+  topic: z.string().trim().min(1).max(300),
+});
+
+export type CallbackInput = z.infer<typeof callbackInput>;
