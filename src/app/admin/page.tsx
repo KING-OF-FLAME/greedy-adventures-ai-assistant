@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { adminEnabled, isAdmin } from "@/lib/admin/auth";
@@ -150,13 +149,15 @@ function Section(props: { title: string; count: number; csv: string; empty: stri
           {props.title} <span className="text-muted">{props.count}</span>
         </h2>
         {props.count > 0 && (
-          <Link
+          // A plain link: a Next <Link> would try a client navigation to the
+          // CSV route and leave the page's later form actions hanging.
+          <a
             href={props.csv}
-            prefetch={false}
+            download
             className="inline-flex h-9 items-center rounded-full border border-line bg-white px-4 text-[13.5px] font-medium text-ink hover:border-ink-2"
           >
             Download CSV
-          </Link>
+          </a>
         )}
       </div>
       {props.count === 0 ? <p className="mt-4 text-[14px] text-muted">{props.empty}</p> : props.children}
