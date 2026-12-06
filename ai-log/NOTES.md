@@ -22,3 +22,13 @@ That plan was sent into this Claude Code session as five messages. Part 4 (the s
 ## Phase log
 - Phase 0: Next.js 16.5 app (TypeScript, Tailwind 4, App Router, `src/`, ESLint) scaffolded with create-next-app; `CLAUDE.md`, skills and this log added. `AGENTS.md` is written by Next.js itself (it tells agents to read the bundled Next docs) and is kept as generated.
 - Phase 1: read the 11 pages listed in the data notes and built `src/data/site-data.json` (6 experiences, 4 destinations with packages plus Indonesia and Russia listed without any, cancellation policy, price mismatches, `unknown_on_site`), `src/data/SOURCES.md` and the typed loader `src/lib/data.ts`. All 71 media URLs were checked by Content-Type. The pages turned out to state a few things the planning notes listed as unknown (Mount Abu age 12+ and max weight 113 kg; Pokhara weight 95 kg); the data follows the site, and the difference is written down in SOURCES.md.
+- Phase 2: chat SDK chosen and installed: `ai` 7.1.1, `@ai-sdk/react` 4.0.196, `zod` 4.6.7. Code was written against the docs bundled with the installed package (`node_modules/ai/docs`), because v7 differs from older versions (for example the route returns `createUIMessageStreamResponse({ stream: toUIMessageStream(...) })`). `/api/chat` is a stub that streams a fixed reply in the UI message stream format, checked with curl.
+
+## Chat SDK choice (goes into the README in Phase 9)
+| Option | License | For us | Against |
+|---|---|---|---|
+| **Vercel AI SDK** (chosen) | Apache-2.0 | Made by the Next.js team, runs as a normal route handler on Vercel. Tool calls arrive in the browser as typed message parts, so each tool maps to one of our cards. `useChat` is headless: no UI comes with it, so nothing looks like a default chat template. Works with Groq and Gemini through provider packages. | Major versions change the API, so we must read the docs for the installed version. |
+| assistant-ui | MIT | Ready chat UI with good accessibility. | Its ready-made look is the "default chat template" the brief bans; restyling it fully is more work than building our own. |
+| CopilotKit | MIT | Strong for in-app copilots. | Heavy runtime and concepts for one chat widget with a few tools. |
+
+`zod` is added because AI SDK tools take a zod input schema, and the same library validates `POST /api/bookings` in Phase 6.
