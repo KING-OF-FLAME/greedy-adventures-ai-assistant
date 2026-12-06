@@ -1,9 +1,10 @@
 "use client";
 
 import { useChat } from "@ai-sdk/react";
+import type { ChatMessage } from "@/lib/tools";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
-type ChatApi = ReturnType<typeof useChat>;
+type ChatApi = ReturnType<typeof useChat<ChatMessage>>;
 
 type ChatContextValue = {
   chat: ChatApi;
@@ -19,7 +20,7 @@ const ChatContext = createContext<ChatContextValue | null>(null);
 // The chat lives above the page so the conversation survives closing the panel
 // and any button on the page can start a question.
 export function ChatProvider({ children }: { children: ReactNode }) {
-  const chat = useChat();
+  const chat = useChat<ChatMessage>();
   const [isOpen, setIsOpen] = useState(false);
 
   const open = useCallback(() => setIsOpen(true), []);

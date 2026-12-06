@@ -118,7 +118,7 @@ export function ChatWidget() {
               </div>
             </div>
           ) : (
-            <Messages messages={messages} />
+            <Messages messages={messages} onAsk={ask} />
           )}
 
           {busy && lastIsUser && <Typing />}

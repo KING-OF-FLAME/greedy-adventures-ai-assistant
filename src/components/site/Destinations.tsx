@@ -28,7 +28,7 @@ export function Destinations() {
                 sizes="(min-width: 1024px) 200px, (min-width: 640px) 25vw, 44vw"
                 className="-z-20 object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              {/* Flat shade for legible text (no gradients, by brief). */}
+              {/* Flat shade so the text stays readable; the brief rules out fades. */}
               <span className="absolute inset-x-0 bottom-0 -z-10 h-[46%] bg-black/55" aria-hidden="true" />
               <span className="absolute inset-x-2.5 bottom-3.5 text-center sm:inset-x-3.5">
                 <span className="mx-auto mb-2.5 block w-fit">
