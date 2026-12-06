@@ -21,3 +21,4 @@ That plan was sent into this Claude Code session as five messages. Part 4 (the s
 
 ## Phase log
 - Phase 0: Next.js 16.5 app (TypeScript, Tailwind 4, App Router, `src/`, ESLint) scaffolded with create-next-app; `CLAUDE.md`, skills and this log added. `AGENTS.md` is written by Next.js itself (it tells agents to read the bundled Next docs) and is kept as generated.
+- Phase 1: read the 11 pages listed in the data notes and built `src/data/site-data.json` (6 experiences, 4 destinations with packages plus Indonesia and Russia listed without any, cancellation policy, price mismatches, `unknown_on_site`), `src/data/SOURCES.md` and the typed loader `src/lib/data.ts`. All 71 media URLs were checked by Content-Type. The pages turned out to state a few things the planning notes listed as unknown (Mount Abu age 12+ and max weight 113 kg; Pokhara weight 95 kg); the data follows the site, and the difference is written down in SOURCES.md.
