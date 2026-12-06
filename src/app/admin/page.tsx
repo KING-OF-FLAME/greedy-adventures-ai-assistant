@@ -9,6 +9,10 @@ import { smtpSettings, storedSmtp } from "@/lib/notify/mail";
 import { logout } from "./actions";
 import { LoginForm } from "./LoginForm";
 import { NotifySettings, type SmtpView } from "./NotifySettings";
+import { Answers, NeedsAnswer, Packages, type FeedbackRow } from "./KnowledgeSections";
+import { refreshCatalog, type CatalogRow } from "@/lib/knowledge/catalog";
+import { getFaqs, type Faq } from "@/lib/knowledge/faqs";
+import { data } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Requests | Greedy Adventures",
@@ -48,7 +52,9 @@ async function AdminBody() {
   let callbacks: StoredCallback[];
   let notifyEmail: string | null;
   let smtp: SmtpView;
+  let feedback: FeedbackRow[], faqs: Faq[], overrides: CatalogRow[];
   try {
+    [feedback, faqs, overrides] = await Promise.all([listRows<FeedbackRow>("feedback", 200), getFaqs(true), refreshCatalog(true)]);
     const [b, c, n, stored, active] = await Promise.all([
       listRows<StoredBooking>("bookings"),
       listRows<StoredCallback>("callback_requests"),
@@ -91,6 +97,14 @@ async function AdminBody() {
         </form>
         <p className="text-[13px] text-muted">Newest first. Times in India time (IST).</p>
       </div>
+      <nav aria-label="Sections" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] text-ink-2">
+        {[["Requests", "#requests"], ["Needs an answer", "#needs-answer"], ["Approved answers", "#answers"], ["Packages", "#packages"], ["Notifications", "#notifications"]].map(([t, h]) => (
+          <a key={h} href={h} className="underline-offset-4 hover:text-ink hover:underline">
+            {t}
+          </a>
+        ))}
+      </nav>
+      <div id="requests" />
 
       <Section
         title="Booking requests"
@@ -140,8 +154,15 @@ async function AdminBody() {
         )}
       </Section>
 
-      <section className="mt-10">
-        <h2 className="display text-[30px] leading-none">Notifications</h2>
+      <NeedsAnswer
+        feedback={feedback}
+        handoffs={callbacks.slice(0, 10).filter((c) => !faqs.some((f) => f.question.toLowerCase() === c.topic.toLowerCase()))}
+      />
+      <Answers faqs={faqs} />
+      <Packages experiences={data.experiences} overrides={overrides} />
+
+      <section className="mt-12">
+        <h2 id="notifications" className="display scroll-mt-6 text-[30px] leading-none">Notifications</h2>
         <p className="mt-2 text-[14px] text-muted">
           Each new booking request and call back is also emailed here, with a link back to this page.
         </p>

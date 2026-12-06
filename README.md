@@ -178,6 +178,16 @@ Open `/admin` and sign in with `ADMIN_PASSWORD` to see every booking request and
 
 The password is checked on the server and only an HMAC of it is kept, in an httpOnly cookie that lasts 8 hours. Rows are read on the server with the Supabase secret key.
 
+### Teaching the assistant
+
+Under each chat answer the customer can press thumbs up or thumbs down; each press is saved in a `feedback` table. In `/admin`:
+
+- **Needs an answer** lists answers marked not helpful and the latest questions the assistant handed to a person. Write the right answer once and press **Save as approved answer**.
+- **Approved answers** lists those answers, with edit and delete, plus a form to add one directly. They are added to the model's instructions on every request and count as booking facts, so the same question is answered next time instead of handed off.
+- **Packages** lists every package from the site snapshot. Change a name, price, currency, description or what is included, hide a package, add a new one, or undo your changes. The chat, the booking card, the booking check on Confirm and the lead emails all use the result. The snapshot file itself is never changed; changes are stored as overrides in `catalog_packages`.
+
+Changes apply from the next question (caches last at most 5 seconds). A recorded run is in [`ai-log/tests/learning-loop-run.md`](ai-log/tests/learning-loop-run.md).
+
 ### Lead emails
 
 Each new booking request and call back can also be emailed to the team. At the bottom of `/admin`, under **Notifications**, enter the address that should receive them and press **Save**. Under **Mail server**, enter the SMTP host, port, username, password and sender, then **Send test email** to check. Nothing about mail has to be set in Vercel: the password is stored encrypted (AES-256-GCM) and never sent back to the browser. The `SMTP_*` variables still work as a fallback. The address is stored in a `settings` table in Supabase, server side only.
@@ -271,7 +281,7 @@ Honest list of what this does not do yet:
 
 - **No payment.** Confirm sends a booking request; the team confirms on WhatsApp. A payment gateway (Razorpay or Stripe) would come after a confirmed slot.
 - **No WhatsApp message is sent.** The team gets an email for each new lead (when SMTP is set up), but the customer gets no message yet.
-- **Admin is read-only and has one shared password.** No per-person logins, no status changes (confirmed, cancelled) yet.
+- **Admin has one shared password.** No per-person logins, and no status changes on requests (confirmed, cancelled) yet. Answers and packages can be edited.
 - **No time slots.** The site doesn't publish them, so the card asks for a date only.
 - **The site disagrees with itself in places** (homepage card prices vs package pages, Pokhara altitude 10,000 vs 13,000 ft). The chat uses package-page values; the list is in [`src/data/SOURCES.md`](src/data/SOURCES.md).
 - **Data is a snapshot** taken from the site on 6 Dec 2026, not a live sync.

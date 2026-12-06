@@ -9,7 +9,7 @@ import type { Booking, BookingInput, CallbackInput } from "./schema";
 // works on Vercel's serverless functions. Without Supabase settings, local
 // development falls back to a JSON file so the flow can be tried offline.
 
-type Table = "bookings" | "callback_requests" | "settings";
+export type Table = "bookings" | "callback_requests" | "settings" | "feedback" | "faqs" | "catalog_packages";
 
 type BookingRow = {
   id: string;
@@ -31,7 +31,7 @@ export function supabase() {
   return url && key ? { url, key } : null;
 }
 
-async function insert<R extends { id: string; created_at: string }>(table: Table, row: Omit<R, "id" | "created_at">): Promise<R> {
+export async function insert<R extends { id: string; created_at: string }>(table: Table, row: Omit<R, "id" | "created_at">): Promise<R> {
   const sb = supabase();
   if (sb) {
     const res = await fetch(`${sb.url}/rest/v1/${table}`, {
@@ -174,5 +174,39 @@ export async function setSetting(key: SettingKey, value: string | null): Promise
   if (value) rows.push({ key, value });
   all.settings = rows;
   await mkdir(/* turbopackIgnore: true */ path.dirname(file()), { recursive: true });
+  await writeFile(/* turbopackIgnore: true */ file(), JSON.stringify(all, null, 2));
+}
+
+// Generic edits by id, used by the admin tools (FAQs, feedback, packages).
+export async function updateRow(table: Table, id: string, patch: Record<string, unknown>): Promise<void> {
+  const sb = supabase();
+  if (sb) {
+    const res = await fetch(`${sb.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { apikey: sb.key, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify(patch),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Supabase update of ${table} failed: ${res.status} ${await res.text()}`);
+    return;
+  }
+  const all = await readAll();
+  all[table] = ((all[table] ?? []) as { id: string }[]).map((r) => (r.id === id ? { ...r, ...patch } : r));
+  await writeFile(/* turbopackIgnore: true */ file(), JSON.stringify(all, null, 2));
+}
+
+export async function deleteRow(table: Table, id: string): Promise<void> {
+  const sb = supabase();
+  if (sb) {
+    const res = await fetch(`${sb.url}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { apikey: sb.key },
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Supabase delete from ${table} failed: ${res.status} ${await res.text()}`);
+    return;
+  }
+  const all = await readAll();
+  all[table] = ((all[table] ?? []) as { id: string }[]).filter((r) => r.id !== id);
   await writeFile(/* turbopackIgnore: true */ file(), JSON.stringify(all, null, 2));
 }

@@ -3,6 +3,7 @@
 import type { ChatMessage } from "@/lib/tools";
 import { BookingCard } from "@/components/cards/BookingCard";
 import { Carousel } from "@/components/cards/Carousel";
+import { Feedback } from "./Feedback";
 import { HandoffCard } from "@/components/cards/HandoffCard";
 import { ExperienceTile } from "@/components/cards/ExperienceTile";
 import { MediaCard } from "@/components/cards/MediaCard";
@@ -39,11 +40,18 @@ export function Messages({ messages, onAsk, streaming = false }: Props) {
             {!(streaming && i === messages.length - 1) && needsHandoffCard(m) && (
               <HandoffCard topic={lastUserText(messages, i)} />
             )}
+            {!(streaming && i === messages.length - 1) && answerText(m) && (
+              <Feedback question={lastUserText(messages, i)} answer={answerText(m)} />
+            )}
           </div>
         ),
       )}
     </>
   );
+}
+
+function answerText(m: ChatMessage) {
+  return m.parts.map((p) => (p.type === "text" ? p.text : "")).join(" ").trim();
 }
 
 function lastUserText(messages: ChatMessage[], before: number) {

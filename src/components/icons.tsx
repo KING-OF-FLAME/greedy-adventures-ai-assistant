@@ -151,3 +151,17 @@ export const cardIcons = {
   badge: BadgeIcon,
   backpack: BackpackIcon,
 } as const;
+
+export const ThumbUpIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Z" />
+    <path d="M7 10l4-7a2.5 2.5 0 0 1 2.5 2.8L13 9h5.6a2 2 0 0 1 2 2.4l-1.5 7.6a2 2 0 0 1-2 1.6H7" />
+  </Svg>
+);
+
+export const ThumbDownIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M17 14V3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-3Z" />
+    <path d="M17 14l-4 7a2.5 2.5 0 0 1-2.5-2.8L11 15H5.4a2 2 0 0 1-2-2.4l1.5-7.6a2 2 0 0 1 2-1.6H17" />
+  </Svg>
+);

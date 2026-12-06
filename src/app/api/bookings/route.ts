@@ -2,6 +2,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { bookingInput } from "@/lib/bookings/schema";
 import { saveBooking, StorageNotConfigured } from "@/lib/bookings/repo";
+import { refreshCatalog } from "@/lib/knowledge/catalog";
 import { bookingLead, sendLeadEmail } from "@/lib/notify/mail";
 
 // The only place a booking is written. The chat model cannot reach it: it can
@@ -15,6 +16,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Send the booking as JSON." }, { status: 400 });
   }
 
+  await refreshCatalog(); // packages edited in /admin
   const parsed = bookingInput.safeParse(body);
   if (!parsed.success) {
     return Response.json(
