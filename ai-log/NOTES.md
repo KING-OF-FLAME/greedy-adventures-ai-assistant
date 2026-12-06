@@ -32,3 +32,13 @@ That plan was sent into this Claude Code session as five messages. Part 4 (the s
 | CopilotKit | MIT | Strong for in-app copilots. | Heavy runtime and concepts for one chat widget with a few tools. |
 
 `zod` is added because AI SDK tools take a zod input schema, and the same library validates `POST /api/bookings` in Phase 6.
+
+## Change of process (after prompt 010)
+Yash asked for three things: no "go" wait between phases, a few subagents that keep the work in order, and a finish as clean as his home-workout-app repo.
+- `CLAUDE.md` now says: plan, build, move on; stop only for a key, an account or a choice. It also allows an OpenAI key for testing, with the provider picked by env. The old version is in the git history of `CLAUDE.md`; `ai-log/system/` holds the current one.
+- Three subagents in `.claude/agents/`:
+  - **planner** (read-only): a 3-6 bullet plan at the start of a phase, and a review of the diff before each commit against the product rules, design rules, keys, dependencies and the ai-log.
+  - **builder**: builds one planned step, reading the installed AI SDK v7 and Next.js docs first, and runs build and lint before reporting. It does not commit.
+  - **tester** (read-only): build, lint, the banned-style grep, the five grounding questions against `/api/chat`, the "no row before Confirm, one row after" check, bad-input checks, and screenshots at 375px and 1280px.
+  The main session stays in charge: it gives each agent one task, reads the report, and commits.
+- Payment gateway: not part of the brief; listed under "what's missing" in the README.
