@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { ChatIcon, CloseIcon } from "@/components/icons";
 import { useChatWidget } from "./ChatProvider";
 import { Composer } from "./Composer";
@@ -12,8 +12,20 @@ const STARTERS = [
   "What happens if the weather is bad?",
 ];
 
-export function ChatWidget() {
-  const { chat, isOpen, open, close, ask } = useChatWidget();
+// Message the embed script (public/embed.js) listens for to hide the iframe.
+const EMBED_CLOSE = "ga-chat:close";
+
+/**
+ * The chat panel. On the homepage it has its own "Ask us" button. With
+ * `embedded` it fills an iframe on another site, and closing asks the host
+ * page's embed script to hide the frame.
+ */
+export function ChatWidget({ embedded = false }: { embedded?: boolean }) {
+  const widget = useChatWidget();
+  const { chat, open, ask } = widget;
+  const isOpen = embedded || widget.isOpen;
+  const closeFrame = useCallback(() => window.parent.postMessage({ type: EMBED_CLOSE }, "*"), []);
+  const close = embedded ? closeFrame : widget.close;
   const { messages, status, error, sendMessage, stop, regenerate } = chat;
   const busy = status === "submitted" || status === "streaming";
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -40,18 +52,19 @@ export function ChatWidget() {
 
   // On phones the panel covers the page, so the page behind should not scroll.
   useEffect(() => {
-    if (!isOpen || !window.matchMedia("(max-width: 639px)").matches) return;
+    if (embedded || !isOpen || !window.matchMedia("(max-width: 639px)").matches) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [isOpen]);
+  }, [isOpen, embedded]);
 
   const lastIsUser = messages.at(-1)?.role === "user";
 
   return (
     <>
+      {!embedded && (
       <button
         ref={fabRef}
         type="button"
@@ -63,13 +76,16 @@ export function ChatWidget() {
         {isOpen ? <CloseIcon size={17} /> : <ChatIcon size={17} />}
         {isOpen ? "Close" : "Ask us"}
       </button>
+      )}
 
       <section
         id="chat-panel"
         role="dialog"
         aria-label="Ask Greedy Adventures"
         hidden={!isOpen}
-        className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-white sm:inset-auto sm:right-5 sm:bottom-[76px] sm:h-[min(680px,calc(100dvh-104px))] sm:w-[400px] sm:rounded-[20px] sm:border sm:border-line sm:shadow-panel"
+        className={embedded
+          ? "fixed inset-0 flex flex-col overflow-hidden bg-white"
+          : "fixed inset-0 z-50 flex flex-col overflow-hidden bg-white sm:inset-auto sm:right-5 sm:bottom-[76px] sm:h-[min(680px,calc(100dvh-104px))] sm:w-[400px] sm:rounded-[20px] sm:border sm:border-line sm:shadow-panel"}
       >
         <header className="flex items-start justify-between gap-3 border-b border-line px-5 pt-4 pb-3.5">
           <div>

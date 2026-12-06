@@ -19,9 +19,9 @@ const ChatContext = createContext<ChatContextValue | null>(null);
 
 // The chat lives above the page so the conversation survives closing the panel
 // and any button on the page can start a question.
-export function ChatProvider({ children }: { children: ReactNode }) {
+export function ChatProvider({ children, initialOpen = false }: { children: ReactNode; initialOpen?: boolean }) {
   const chat = useChat<ChatMessage>();
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(initialOpen);
 
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);

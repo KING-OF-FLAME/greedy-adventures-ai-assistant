@@ -69,3 +69,7 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
   - it said "I have arranged a call".
   Four prompt lines and three tool-description changes fixed these. The rerun got 11/11 right (ai-log/tests/grounding-run-mini.md). The gpt-4.1 run stays in ai-log/tests/grounding-run.md for comparison.
 - Supabase check (gpt-4.1-mini, `npm start` with SUPABASE_URL and the secret key). Booking flow: 0 rows after the card is shown, 0 after an empty submit, 1 after Confirm (reference GA-8E69149F). Hand-off flow: 0 rows after an empty submit, 1 after "Call me". Test rows deleted afterwards so the table starts empty.
+- Embed (asked in prompt 012). A plain-JS loader at `public/embed.js` adds an "Ask us" button to any site and opens `/embed` (the chat on its own) in an iframe. The close button inside the frame posts a message, and the loader only accepts it from the chat's own origin. `/embed` sends `frame-ancestors 'self' $EMBED_ALLOWED_ORIGINS`, and every other page sends `frame-ancestors 'self'`. Tested from a second origin:
+  - Allowed origin (localhost:4000): the chat loads, package cards render, and close hides the frame.
+  - Origin not on the list (localhost:4001): the browser refuses the frame.
+  - Guide: docs/INTEGRATION.md.
