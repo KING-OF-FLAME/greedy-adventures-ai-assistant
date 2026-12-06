@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/hero.jpg" alt="Copy of the greedyadventures.com homepage with the Ask us chat open, showing first-timer tandem skydive cards for Pattaya and Dubai" width="100%">
+<img src="docs/readme/hero.png" alt="Copy of the greedyadventures.com homepage with the Ask us chat open, showing first-timer tandem skydive cards for Pattaya and Dubai" width="100%">
 
 <br>
 
@@ -44,7 +44,7 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 ## Demo
 
 <div align="center">
-<a href="docs/demo/demo.mp4"><img src="docs/demo/poster.jpg" alt="Demo video: a 2 minute 45 second walkthrough of the chat, booking, call back, embed, admin page, lead email, teaching the assistant, document search and the architecture" width="80%"></a>
+<a href="docs/demo/demo.mp4"><img src="docs/demo/poster.png" alt="Demo video: a 2 minute 44 second walkthrough of the chat, booking, call back, embed, admin page, lead email, teaching the assistant, document search and the architecture" width="80%"></a>
 <br>
 <sub><b><a href="docs/demo/demo.mp4">Watch the 2:45 demo</a></b> (MP4, voiceover and captions): chat, booking, call back, embed, admin page, lead email, teaching it answers and prices, document search with sources, and a closing look at the architecture and stack. Script and captions: <a href="docs/demo">docs/demo</a>.</sub>
 </div>
@@ -326,7 +326,7 @@ The chat can run on any site, including greedyadventures.com, with one tag. The 
 That is the live deployment. The host site's origin must be listed in `EMBED_ALLOWED_ORIGINS` on the deployment, or the browser refuses to show the chat iframe. On a subdomain of your own (for example `chat.greedyadventures.com`), use that host instead.
 
 <div align="center">
-<img src="docs/readme/embed.jpg" alt="A plain test page on another origin with the Ask us chat open, loaded by one script tag" width="90%">
+<img src="docs/readme/embed.png" alt="A plain test page on another origin with the Ask us chat open, loaded by one script tag" width="90%">
 <br>
 <sub>A plain page on a different origin (<a href="examples/embed-test.html">examples/embed-test.html</a>) with the chat added by the tag above.</sub>
 </div>

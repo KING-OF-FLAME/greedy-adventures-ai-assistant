@@ -7,7 +7,7 @@
 | `demo.mp4` | The video, 1280x800, H.264 (yuv420p) and AAC 48 kHz stereo, loudness normalized to about -16 LUFS, faststart for phones and GitHub |
 | `captions.srt` | Captions as a sidecar file, timed to the video |
 | `captions.ass` | The same captions, styled for burning in |
-| `poster.jpg` | The still used in the main README |
+| `poster.png` | The still used in the main README (rounded corners) |
 | `../../scripts/demo/record.mjs` | Playwright script that records the whole flow in one take and logs each scene, wait and hold |
 | `../../scripts/demo/record-embed.mjs` | Records the embed scene alone against the live deployment |
 | `../../scripts/demo/architecture.html`, `tech-slides.mjs` | The architecture slide and the script that renders it in four steps for the closing section |
