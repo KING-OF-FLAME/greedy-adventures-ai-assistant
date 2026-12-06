@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Test inbox</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 Inter, system-ui, sans-serif; color: #111; background: #f4f4f5; height: 100vh; display: flex; flex-direction: column; }
+  header { height: 56px; background: #fff; border-bottom: 1px solid #e4e4e7; display: flex; align-items: center; gap: 12px; padding: 0 24px; }
+  header b { font-size: 16px; } header span { color: #71717a; }
+  .wrap { flex: 1; display: flex; min-height: 0; }
+  ul { list-style: none; margin: 0; padding: 0; width: 380px; background: #fff; border-right: 1px solid #e4e4e7; overflow: auto; }
+  li { padding: 14px 20px; border-bottom: 1px solid #f0f0f1; cursor: pointer; }
+  li.sel { background: #f4f4f5; } li.new { animation: in .5s ease-out; }
+  @keyframes in { from { background: #e4e4e7; } to { background: #fff; } }
+  .f { font-weight: 600; display: flex; justify-content: space-between; } .f small { font-weight: 400; color: #71717a; }
+  .s { margin-top: 2px; } .p { color: #71717a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  main { flex: 1; padding: 24px; overflow: auto; }
+  .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 16px; max-width: 760px; margin: 0 auto; }
+  .hd { padding: 20px 24px; border-bottom: 1px solid #e4e4e7; } .hd h2 { margin: 0 0 6px; font-size: 20px; } .hd div { color: #71717a; }
+  iframe { border: 0; width: 100%; height: 520px; display: block; }
+  .empty { color: #71717a; text-align: center; margin-top: 120px; }
+</style></head>
+<body>
+<header><b>Test inbox</b><span id="to"></span><span style="margin-left:auto">Local SMTP catcher, for the demo</span></header>
+<div class="wrap"><ul id="list"></ul><main id="view"><p class="empty">No mail yet</p></main></div>
+<script>
+let mails = [], sel = -1, seen = 0;
+const t = (s) => new Date(s * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+function render() {
+  const list = document.getElementById("list"); list.innerHTML = "";
+  mails.map((m, i) => [m, i]).reverse().forEach(([m, i]) => {
+    const li = document.createElement("li"); if (i === sel) li.className = "sel"; if (i >= seen) li.classList.add("new");
+    li.innerHTML = `<div class="f"><span></span><small>${t(m.at)}</small></div><div class="s"></div><div class="p"></div>`;
+    li.querySelector(".f span").textContent = m.from.replace(/<.*>/, "").trim() || m.from;
+    li.querySelector(".s").textContent = m.subject; li.querySelector(".p").textContent = m.text.split("\n").filter(Boolean).slice(1).join(" · ");
+    li.onclick = () => { sel = i; render(); show(); }; li.dataset.subject = m.subject; list.appendChild(li);
+  });
+  seen = mails.length; if (mails[0]) document.getElementById("to").textContent = "to " + mails[0].to;
+}
+function show() {
+  const m = mails[sel], v = document.getElementById("view");
+  v.innerHTML = `<div class="card"><div class="hd"><h2></h2><div></div></div><iframe></iframe></div>`;
+  v.querySelector("h2").textContent = m.subject; v.querySelector(".hd div").textContent = `From ${m.from} to ${m.to}`;
+  v.querySelector("iframe").srcdoc = m.html || `<pre>${m.text}</pre>`;
+}
+async function poll() { try { const r = await fetch("mails.json?" + Date.now()); if (r.ok) { const n = await r.json(); if (n.length !== mails.length) { mails = n; render(); } } } catch {} }
+poll(); setInterval(poll, 1000);
+</script></body></html>

@@ -90,3 +90,13 @@ Yash asked for three things: no "go" wait between phases, a few subagents that k
     - One call back gave 1 row and 1 email ("New call-back request").
     - With SMTP unset, a call back still saved (201), no email was sent, and the log read "lead email skipped (SMTP not configured)".
     - Test rows and the settings row deleted afterwards.
+- Merge and demo v2 (prompt 016).
+  - main fast-forwarded to the working branch (ff49224) for Yash's Vercel import. Later work goes to main as well.
+  - The notification address in Supabase was set to Yash's own address for the live test. A real email can only leave from the live site, because the SMTP password lives only in his Vercel settings.
+  - New demo: 92 s, one continuous take of the real app (gpt-4.1-mini). It covers the chat, the package and photo cards, the booking with confirm-before-save, the call-back hand-off, the embed on another origin, `/admin` (sign-in, tables, refresh, CSV), the Notifications settings with a test email, and the lead emails arriving.
+    - The emails are caught by a small local SMTP catcher and shown in a plain inbox page (scripts/demo).
+    - `build-video.py` cuts every model and page-load wait to under a second, and fits each scene to its voiceover paragraph. A scene is never frozen to wait for the voice: if it runs short, the next line starts a little later. Held results get a slow zoom.
+    - freezedetect on the top half of the frame finds no still stretch longer than 2.3 s, and both of those have typing in the lower half.
+    - Voice: one ElevenLabs take (David, eleven_v4, 90.5 s, 1,499 credits), split at its paragraph pauses with silencedetect. Caption line breaks are marked by hand.
+  - The recording uses the local file store, not Supabase. A booking Yash made on the live site was already in Supabase, and his name and number must not appear in a public video.
+  - Bug found while recording: after "Download CSV", the Notifications Save button hung on "Saving". The CSV link was a Next `<Link>`, which tries a client navigation to the route. It is now a plain `<a download>`.

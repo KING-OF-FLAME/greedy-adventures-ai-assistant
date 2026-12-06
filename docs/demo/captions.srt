@@ -1,84 +1,148 @@
 1
-00:00:01,000 --> 00:00:04,150
+00:00:00,150 --> 00:00:03,055
 This is a working copy of the Greedy Adventures homepage,
 
 2
-00:00:04,160 --> 00:00:06,310
+00:00:03,075 --> 00:00:05,070
 with a booking assistant built in.
 
 3
-00:00:06,320 --> 00:00:09,480
-Everything it says comes from the site itself.
+00:00:05,330 --> 00:00:07,830
+Every answer comes from the site's own data.
 
 4
-00:00:11,000 --> 00:00:12,990
-A first-time skydiver opens the chat
+00:00:08,830 --> 00:00:11,410
+A first-time skydiver asks where to start.
 
 5
-00:00:13,000 --> 00:00:14,510
-and asks where to go.
+00:00:11,760 --> 00:00:13,993
+The assistant suggests tandem jumps first,
 
 6
-00:00:14,520 --> 00:00:16,190
-It shows tandem jumps first,
+00:00:14,013 --> 00:00:16,570
+with the real price from each package page.
 
 7
-00:00:16,200 --> 00:00:19,240
-with the real prices from each package page.
+00:00:17,570 --> 00:00:20,410
+Asking for the Pokhara packages brings up cards:
 
 8
-00:00:24,000 --> 00:00:26,830
-Asking about Pokhara brings up the package cards:
+00:00:20,560 --> 00:00:22,810
+what's included, and the price per person,
 
 9
-00:00:26,840 --> 00:00:28,590
-a photo, what's included,
-
-10
-00:00:28,600 --> 00:00:29,990
-and the price per person,
-
-11
-00:00:30,000 --> 00:00:32,200
+00:00:22,830 --> 00:00:24,540
 in the site's own currency.
 
+10
+00:00:25,540 --> 00:00:26,680
+Want to see it first?
+
+11
+00:00:26,950 --> 00:00:28,501
+Photos and videos from the site
+
 12
-00:00:34,000 --> 00:00:36,150
-Book this opens a booking card.
+00:00:28,521 --> 00:00:30,140
+open right inside the chat.
 
 13
-00:00:36,160 --> 00:00:38,190
-They pick a date and the number of people,
+00:00:31,753 --> 00:00:33,823
+Book this opens a booking card.
 
 14
-00:00:38,200 --> 00:00:40,550
-then add a name and a WhatsApp number.
+00:00:34,083 --> 00:00:35,957
+Pick a date and the number of people,
 
 15
-00:00:40,560 --> 00:00:42,240
-Nothing is saved yet.
+00:00:35,977 --> 00:00:38,173
+then add a name and a WhatsApp number.
 
 16
-00:00:44,600 --> 00:00:47,350
-Only when they press Confirm is the request stored,
+00:00:38,333 --> 00:00:39,573
+Nothing is saved yet.
 
 17
-00:00:47,360 --> 00:00:49,040
-with a reference number.
+00:00:40,550 --> 00:00:43,073
+Only when they press Confirm is the request stored,
 
 18
-00:00:52,600 --> 00:00:54,510
-And when the site doesn't have the answer,
+00:00:43,093 --> 00:00:44,540
+with a reference number.
 
 19
-00:00:54,520 --> 00:00:55,950
-like the age limit here,
+00:00:45,540 --> 00:00:48,290
+When the site has no answer, like the age limit,
 
 20
-00:00:55,960 --> 00:00:57,310
-the assistant says so,
+00:00:48,440 --> 00:00:50,073
+the assistant says so honestly,
 
 21
-00:00:57,320 --> 00:01:00,080
-and offers a call back from a real person.
+00:00:50,093 --> 00:00:51,570
+and offers a call back.
+
+22
+00:00:51,870 --> 00:00:53,990
+Leave a number, and it's saved for the team.
+
+23
+00:00:54,990 --> 00:00:56,992
+On any other website, one script tag
+
+24
+00:00:57,012 --> 00:00:59,790
+adds the same assistant as a floating button.
+
+25
+00:01:00,790 --> 00:01:03,400
+The team signs in to a private admin page.
+
+26
+00:01:03,640 --> 00:01:06,622
+Booking requests and call backs are listed newest first,
+
+27
+00:01:06,642 --> 00:01:08,500
+with WhatsApp and phone links,
+
+28
+00:01:08,610 --> 00:01:11,040
+and each table downloads as a spreadsheet.
+
+29
+00:01:11,290 --> 00:01:13,232
+Under Notifications, the team sets
+
+30
+00:01:13,252 --> 00:01:15,079
+one email address for new leads,
+
+31
+00:01:15,099 --> 00:01:16,850
+and can send a test email.
+
+32
+00:01:17,100 --> 00:01:19,473
+From then on, every booking and call back
+
+33
+00:01:19,493 --> 00:01:21,808
+also lands in that inbox within seconds,
+
+34
+00:01:21,828 --> 00:01:22,975
+with the key details
+
+35
+00:01:22,995 --> 00:01:25,230
+and a link back to the admin page.
+
+36
+00:01:26,230 --> 00:01:29,228
+Grounded answers, nothing saved without Confirm,
+
+37
+00:01:29,248 --> 00:01:31,510
+and every lead reaches the team.
 

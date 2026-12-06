@@ -35,9 +35,9 @@ Nothing is saved until the user presses Confirm. When it doesn't know, it says s
 ## Demo
 
 <div align="center">
-<a href="docs/demo/demo.mp4"><img src="docs/demo/poster.jpg" alt="Demo video: one minute walkthrough of the chat, from first question to booking and call back" width="80%"></a>
+<a href="docs/demo/demo.mp4"><img src="docs/demo/poster.jpg" alt="Demo video: a 90-second walkthrough of the chat, booking, call back, embed, admin page and lead email" width="80%"></a>
 <br>
-<sub><b><a href="docs/demo/demo.mp4">Watch the 1-minute demo</a></b> (MP4, voiceover and captions). Script and captions: <a href="docs/demo">docs/demo</a>.</sub>
+<sub><b><a href="docs/demo/demo.mp4">Watch the 90-second demo</a></b> (MP4, voiceover and captions): chat, booking, call back, embed, admin page and lead email. Script and captions: <a href="docs/demo">docs/demo</a>.</sub>
 </div>
 
 <br>

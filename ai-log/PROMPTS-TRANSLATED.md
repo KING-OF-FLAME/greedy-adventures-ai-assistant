@@ -109,3 +109,15 @@ Each original line is copied exactly from the file in [`prompts/`](prompts), fol
 > 13:15 ये करने का जरूरत है, मुझे इंपोर्ट करना होगा यहाँ से नहीं?
 
 **Translation:** Is this needed? I have to import it from here myself, don't I? (Sent with a screenshot of the Vercel import page.)
+
+---
+
+## 016-merge-test-email-and-longer-demo.md
+
+> 13:25 इसको बोलो टेस्ट करने के लिए मेरा पर्सनल ईमेल आईडी का एड्रेस डाले और वहाँ पे चेक कर ले।
+
+**Translation:** Tell it to put in my personal email address for testing, and check it there.
+
+> 13:26 उसको यही बोल लो कि डेमो वीडियो बहुत ही बढ़िया होना चाहिए, जिसमें सब कुछ कवर हो जाए, एडमिन पैनल से लेके वो मेल सर्वर वाला चीज़ में सब कुछ उधर डाउनलोड भी कर सकते हैं, सब कुछ उधर नहीं चाहिए कवर। और कुछ भी मतलब बोरिंग नहीं लगनी चाहिए, ठीक है। गैप वैप नहीं, सब कुछ इंटरेक्टिव होनी चाहिए। तुमने वो वीडियो बनाया बहुत ही अच्छा है, लेकिन वो बीच बीच में रुक रहा है, वो क्या है भाई? मेरे को कंप्लीट दो, 1.5 मिनट में सब कुछ हो जाए कवर, या फिर 2 मिनट में सब कुछ कवर हो जाए एडमिन पैनल के साथ, मेल के साथ, तो बढ़िया लगेगा।
+
+**Translation:** Tell it this: the demo video should be really good and cover everything, from the admin panel to the mail-server part, and that you can download everything there too; all of that should be covered. And nothing should feel boring, okay. No gaps; everything should be interactive. The video you made is very good, but it keeps pausing in between. What is that, brother? Give me a complete one: cover everything in 1.5 minutes, or in 2 minutes with the admin panel and the mail. That would be great.
