@@ -1,5 +1,7 @@
 # AI log
 
+> **Reading in English?** Start with [`PROMPTS-TRANSLATED.md`](PROMPTS-TRANSLATED.md): all 21 prompts in order, each with an English translation and one line on what it produced. The originals below are kept unedited as the record.
+
 Everything that steered this build, in the order it happened. The brief asks for every prompt unedited, so the files in [`prompts/`](prompts) are kept exactly as they arrived, typos included.
 
 ## How to read the prompts
@@ -10,13 +12,14 @@ Everything that steered this build, in the order it happened. The brief asks for
   |---|---|
   | व्हाट्सएप (WhatsApp), वर्चुअल (virtual), यूनिवर्सल (universal), ओवरसेल (oversell) | Vercel |
   | 11 ऐप (11 app) | ElevenLabs |
-  | सुपर बेस, सुपरबेस (super base) | Supabase |
+  | सुपर बेस, सुपरबेस (super base), सुपरवाइजर, सुपरवाइज (supervisor) | Supabase |
+  | रैक (rack) | RAG |
   | ओपन ईयर (open ear) | OpenAI |
   | मीन (mean) | main (the git branch) |
   | रेडमी (Redmi) | README |
 
 - **Two chats.** Yash planned in a separate Claude chat and used it to coordinate this build session. His own messages were relayed into this session verbatim, with the server attaching the original text, so files 010, 012, 013, 015, 016, 017, 018 to 021 hold his words exactly as he typed them, not a summary. The planning chat's own note sits beside them where there was one.
-- **Translations.** [`PROMPTS-TRANSLATED.md`](PROMPTS-TRANSLATED.md) repeats every Hindi or Hinglish line, unchanged, with a plain English translation under it. The translations sit in that companion file instead of in the prompt files themselves, so the originals stay byte-for-byte as they arrived (the brief requires them unedited). A check confirms every quoted line matches its source file exactly. Prompts written in English are not repeated there.
+- **Translations.** [`PROMPTS-TRANSLATED.md`](PROMPTS-TRANSLATED.md) lists every prompt in order, repeats each Hindi or Hinglish line unchanged with a plain English translation under it, and says in one line what each prompt produced. The translations sit in that companion file instead of in the prompt files themselves, so the originals stay byte-for-byte as they arrived (the brief requires them unedited). A check confirms every quoted line matches its source file exactly. Prompts written in English are not repeated there.
 - **Order.** Part 4 of the brief failed to send the first time and arrived after Part 5, so it is file 006. Files are numbered in the order they arrived.
 
 ## Index
